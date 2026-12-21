@@ -10,7 +10,7 @@
 :root{
   --green:#168A45; --green-dark:#0B3D24; --green-soft:#E7F4EC;
   --ink:#17211B; --muted:#68736B; --line:#E4E8E2; --bg:#F7F8F5;
-  --orange:#E4572E; --blue:#1B6AC9; --nav-h:68px;
+  --orange:#E4572E; --blue:#1B6AC9; --nav-h:calc(64px + env(safe-area-inset-bottom));
   --shadow:0 10px 30px rgba(11,61,36,.18);
   --radius:20px;
 }
@@ -56,22 +56,22 @@ svg.ic{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;strok
 /* Map controls */
 .map-controls{position:absolute;z-index:600;right:12px;top:34%;display:flex;flex-direction:column;gap:10px}
 .gps-btn{position:absolute;z-index:600;right:12px;bottom:calc(var(--nav-h) + 228px);background:var(--green);color:#fff;font-weight:800;border-radius:999px;padding:12px 16px;box-shadow:var(--shadow);display:flex;gap:8px;align-items:center;transition:bottom .25s}
-body.sheet-expanded .gps-btn{bottom:calc(var(--nav-h) + 46dvh)}
+body.sheet-expanded .gps-btn{bottom:calc(var(--nav-h) + min(58dvh,420px) + 10px)} body.sheet-closed .gps-btn{bottom:calc(var(--nav-h) + 68px)}
 .status-pill{position:absolute;z-index:600;left:12px;bottom:calc(var(--nav-h) + 228px);max-width:62%;background:rgba(255,255,255,.96);border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700;color:var(--green-dark);box-shadow:0 4px 14px rgba(11,61,36,.16);transition:bottom .25s}
-body.sheet-expanded .status-pill{bottom:calc(var(--nav-h) + 46dvh)}
+body.sheet-expanded .status-pill{bottom:calc(var(--nav-h) + min(58dvh,420px) + 10px)} body.sheet-closed .status-pill{bottom:calc(var(--nav-h) + 68px)}
 
 /* Bottom sheet */
-.sheet{position:absolute;z-index:650;left:0;right:0;bottom:var(--nav-h);height:218px;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -12px 34px rgba(11,61,36,.20);transition:height .25s ease;display:flex;flex-direction:column}
-body.sheet-expanded .sheet{height:54dvh}
-.sheet-handle{padding:8px 16px 4px;text-align:left;width:100%}
+.sheet{position:absolute;z-index:650;left:0;right:0;bottom:var(--nav-h);height:min(218px,38dvh);max-height:calc(100dvh - var(--nav-h) - 120px);touch-action:none;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -12px 34px rgba(11,61,36,.20);transition:height .25s ease;display:flex;flex-direction:column}
+body.sheet-expanded .sheet{height:min(58dvh,calc(100dvh - var(--nav-h) - 110px))} body.sheet-closed .sheet{height:58px} body.sheet-closed .route-row{display:none} body.sheet-dragging .sheet{transition:none}
+.sheet-handle{padding:8px 16px 4px;text-align:left;width:100%;touch-action:none;cursor:grab;flex:0 0 auto}
 .sheet-handle:before{content:"";display:block;width:44px;height:5px;border-radius:99px;background:#D8DED8;margin:0 auto 10px}
 .sheet-head{display:flex;align-items:baseline;gap:8px}
 .sheet-head h2{margin:0;font-size:19px;letter-spacing:-.02em}
 .sheet-head span{color:var(--muted);font-size:12px;font-weight:700}
 .sheet-head .show-all{margin-left:auto;color:var(--green);font-weight:800;font-size:13px}
-.route-row{display:flex;gap:12px;overflow-x:auto;padding:10px 16px 18px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.route-row{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:10px 16px 18px;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .route-row::-webkit-scrollbar{display:none}
-body.sheet-expanded .route-row{flex-direction:column;overflow-y:auto;overflow-x:hidden}
+body.sheet-expanded .route-row{flex-direction:column;overflow-y:auto;overflow-x:hidden;touch-action:pan-y}
 .route-card{flex:0 0 86%;scroll-snap-align:start;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center}
 body.sheet-expanded .route-card{flex:none;width:100%}
 .route-thumb{width:64px;height:64px;flex:0 0 64px;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:26px}
@@ -83,7 +83,7 @@ body.sheet-expanded .route-card{flex:none;width:100%}
 .badge{display:inline-block;background:var(--green-soft);color:var(--green-dark);font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 8px;margin-bottom:6px}
 
 /* Panels: Scopri / Percorsi / Registra / Profilo */
-.panel{position:absolute;z-index:680;left:0;right:0;top:0;bottom:var(--nav-h);background:var(--bg);overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 16px 28px;display:none}
+.panel{position:absolute;z-index:680;left:0;right:0;top:0;bottom:var(--nav-h);background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));display:none}
 .panel.open{display:block}
 .panel h1{margin:4px 0 4px;font-size:30px;letter-spacing:-.035em}
 .panel .sub{color:var(--muted);margin:0 0 18px;line-height:1.45}
@@ -104,7 +104,7 @@ body.sheet-expanded .route-card{flex:none;width:100%}
 .profile-row small{color:var(--muted);display:block;margin-top:2px;line-height:1.4}
 
 /* Route detail */
-.detail{position:absolute;z-index:750;left:0;right:0;bottom:var(--nav-h);max-height:78dvh;overflow-y:auto;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -16px 44px rgba(0,0,0,.28);padding:10px 18px 20px;transform:translateY(105%);transition:transform .28s ease}
+.detail{position:absolute;z-index:750;left:0;right:0;bottom:var(--nav-h);max-height:min(78dvh,calc(100dvh - var(--nav-h) - 70px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -16px 44px rgba(0,0,0,.28);padding:10px 18px 20px;transform:translateY(105%);transition:transform .28s ease}
 .detail.open{transform:none}
 .detail:before{content:"";display:block;width:44px;height:5px;border-radius:99px;background:#D8DED8;margin:2px auto 14px}
 .detail h2{margin:0;font-size:25px;letter-spacing:-.03em;line-height:1.1}
@@ -132,6 +132,19 @@ body.sheet-expanded .route-card{flex:none;width:100%}
 
 .toast{position:absolute;z-index:900;left:50%;bottom:calc(var(--nav-h) + 18px);transform:translate(-50%,20px);background:var(--green-dark);color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:12px 18px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+
+.tool-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.tool-card h3{margin:0 0 6px}.tool-card p{color:var(--muted);font-size:14px;line-height:1.45}
+.tool-card input,.tool-card select,.tool-card textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;margin:6px 0;background:#fff}
+.tool-row{display:flex;gap:8px;flex-wrap:wrap}.tool-row .btn{flex:1;min-width:120px}
+.chipbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 14px;font-weight:800}
+.chipbtn.on{background:var(--green-dark);color:#fff}
+#navBanner{position:absolute;z-index:820;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));background:linear-gradient(135deg,#14532D,#168A45);color:#fff;border-radius:18px;padding:14px;display:none;gap:12px;align-items:center;box-shadow:var(--shadow)}
+#navArrow{font-size:34px}#navText{flex:1;font-weight:800;line-height:1.35}#navText small{font-weight:600;opacity:.9}
+#routeSummary{position:absolute;z-index:760;left:12px;right:12px;bottom:calc(var(--nav-h) + 10px);background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:16px;display:none;max-height:52dvh;overflow-y:auto}
+#routeSummary.open{display:block}
+.sos-fab{position:absolute;z-index:610;left:12px;top:calc(126px + env(safe-area-inset-top));background:#C62828;color:#fff;font-weight:900;border-radius:999px;padding:11px 14px;box-shadow:var(--shadow)}
+.list-btn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px;margin-top:6px}
 @media (min-width:560px){#app{height:100dvh}}
 </style>
 </head>
@@ -174,6 +187,7 @@ body.sheet-expanded .route-card{flex:none;width:100%}
     <button class="icon-btn" id="zoomOut" aria-label="Riduci">−</button>
   </div>
 
+  <button class="sos-fab" id="sosBtn" aria-label="Emergenza SOS">🆘 SOS</button>
   <div class="status-pill" id="mapStatus">Ingrandisci la mappa per vedere le ciclabili</div>
   <button class="gps-btn" id="gpsBtn">
     <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
@@ -200,7 +214,27 @@ body.sheet-expanded .route-card{flex:none;width:100%}
   <section class="panel" id="panel-percorsi">
     <h1>I tuoi percorsi</h1>
     <p class="sub">Percorsi salvati e attività registrate restano su questo telefono.</p>
-    <h3>Salvati</h3>
+    
+    <div class="tool-card"><h3>🧭 Percorso in bici A → B</h3>
+    <p>Partenza e arrivo: usa il centro mappa o la tua posizione GPS (solo se tocchi il pulsante). Poi calcola con BRouter, con riserva OSRM.</p>
+    <div class="tool-row"><button class="chipbtn on" id="modeSafe">🛡️ Più sicuro</button><button class="chipbtn" id="modeFast">⚡ Più veloce</button></div>
+    <div class="tool-row" style="margin-top:8px"><button class="btn secondary" id="setA">Partenza: centro mappa</button><button class="btn secondary" id="setB">Arrivo: centro mappa</button></div>
+    <div class="tool-row" style="margin-top:8px"><button class="btn secondary" id="setAGps">Partenza: GPS</button><button class="btn" id="calcRouteBtn">Calcola percorso</button></div>
+    <p id="routeInfo" role="status">Scegli partenza e arrivo.</p></div>
+    <div class="tool-card"><h3>🔎 Cerca tra le piste caricate</h3>
+    <p>Solo dati reali OpenStreetMap già caricati in mappa: nome, codice, tipo, superficie.</p>
+    <input id="pathSearch" type="search" placeholder="Nome o codice, es. EuroVelo">
+    <select id="pathType"><option value="">Tutte</option><option value="separata">Solo separate</option><option value="officiale">Solo ufficiali</option></select>
+    <select id="pathSurface"><option value="">Superficie: tutte</option></select>
+    <p id="pathStatus" role="status"></p><div id="pathResults"></div></div>
+    <div class="tool-card"><h3>📓 Diario giri</h3><div id="diarioBox"></div></div>
+    <div class="tool-card"><h3>⚠️ Segnala un problema</h3>
+    <p>Resta sul telefono, non viene inviata a nessun server. Puoi condividerla tu.</p>
+    <select id="reportType"><option>Chiusa</option><option>Superficie rovinata</option><option>Ostacolo</option><option>Non esiste</option><option>Altro</option></select>
+    <textarea id="reportText" rows="3" placeholder="Descrivi il problema"></textarea>
+    <div class="tool-row"><button class="btn" id="saveReportBtn">Salva sul telefono</button></div>
+    <p id="reportStatus" role="status"></p><div id="reportList"></div></div>
+<h3>Salvati</h3>
     <div id="savedList"></div>
     <h3 style="margin-top:24px">Registrati</h3>
     <div id="recordedList"></div>
@@ -225,7 +259,15 @@ body.sheet-expanded .route-card{flex:none;width:100%}
   <section class="panel" id="panel-profilo">
     <h1>Profilo</h1>
     <p class="sub">Impostazioni e fonti dati di Ciclabile Italia.</p>
-    <button class="profile-row" id="profileLayer"><span><b>Mappa</b><small id="profileLayerName">CyclOSM, pensata per la bici</small></span><span>›</span></button>
+    
+    <div class="tool-card"><h3>🆘 Emergenza</h3><p>Chiama il 112 oppure condividi la tua posizione. La posizione viene letta solo quando tocchi un pulsante qui sotto.</p>
+    <div class="tool-row"><a class="btn danger" style="text-align:center;text-decoration:none" href="tel:112">Chiama 112</a><button class="btn secondary" id="sosShare">Condividi posizione</button><button class="btn secondary" id="sosCopy">Copia posizione</button></div>
+    <p id="sosStatus" role="status"></p></div>
+    <div class="tool-card"><h3>📥 Offline: zona visibile</h3>
+    <p>Scarica le tile della mappa e le piste caricate della zona visibile (max 600 tile, zoom attuale ±1). Senza rete la mappa usa le tile salvate.</p>
+    <div class="tool-row"><button class="btn" id="offlineSave">Scarica zona visibile</button><button class="btn secondary" id="offlineClear">Cancella offline</button></div>
+    <p id="offlineStatus" role="status"></p><div id="zoneList"></div></div>
+<button class="profile-row" id="profileLayer"><span><b>Mappa</b><small id="profileLayerName">CyclOSM, pensata per la bici</small></span><span>›</span></button>
     <div class="profile-row"><span><b>Dati mappa</b><small>© OpenStreetMap contributors, CyclOSM. Licenza ODbL.</small></span></div>
     <div class="profile-row"><span><b>Ricerca luoghi</b><small>Nominatim di OpenStreetMap.</small></span></div>
     <div class="profile-row"><span><b>Ciclabili in mappa</b><small>Caricate da OpenStreetMap con Overpass, solo nella zona visibile.</small></span></div>
@@ -234,6 +276,8 @@ body.sheet-expanded .route-card{flex:none;width:100%}
 
   <section class="detail" id="detail" aria-live="polite"></section>
 
+  <div id="navBanner"><div id="navArrow">🧭</div><div id="navText">Navigazione</div><button class="btn danger" id="navStop">Ferma</button></div>
+  <section id="routeSummary" aria-live="polite"></section>
   <nav class="nav" aria-label="Navigazione principale">
     <button data-view="scopri">
       <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>Scopri
@@ -392,6 +436,7 @@ const cycleLayerGroup = L.layerGroup().addTo(map);
 let overpassAbort = null;
 let overpassTimer = null;
 let lastBboxKey = "";
+let loadedFeatures=[]; let lastGpsPos=null;
 
 function setMapStatus(text){ $("#mapStatus").textContent = text; }
 
@@ -433,7 +478,7 @@ out geom(${bbox}) 60;`;
       }catch(e){ if (e.name === "AbortError") throw e; }
     }
     if (!data) throw new Error("Overpass non disponibile");
-    cycleLayerGroup.clearLayers();
+    cycleLayerGroup.clearLayers(); loadedFeatures=[];
     let count = 0;
 
     for (const el of data.elements || []){
@@ -444,7 +489,9 @@ out geom(${bbox}) 60;`;
       for (const raw of parts){
         const part = raw.filter(Boolean);
         if (part.length < 2) continue;
-        L.polyline(part.map(p => [p.lat, p.lon]), {
+        const coords=part.map(p=>[p.lat,p.lon]); let len=0; for(let i=1;i<coords.length;i++) len+=haversine(coords[i-1],coords[i]);
+        loadedFeatures.push({coords,properties:{name:(el.tags&&el.tags.name)||"",ref:(el.tags&&el.tags.ref)||"",network:(el.tags&&el.tags.network)||"",surface:(el.tags&&el.tags.surface)||"",layer:isRoute?"officiale":"separata",length_km:len/1000}});
+        L.polyline(coords, {
           color:isRoute ? "#1B6AC9" : "#168A45",
           weight:isRoute ? 4 : 3,
           opacity:.9
@@ -653,7 +700,7 @@ $("#searchForm").addEventListener("submit", async (event) => {
 
 /* ---------- GPS ---------- */
 let gpsMarker = null, gpsCircle = null;
-function showPosition(pos, center){
+function showPosition(pos, center){ lastGpsPos=pos; if(window.__navUpdate) window.__navUpdate(pos);
   const latlng = [pos.coords.latitude, pos.coords.longitude];
   if (!gpsMarker){
     gpsMarker = L.circleMarker(latlng, {
@@ -750,7 +797,7 @@ $("#recordStop").addEventListener("click", () => {
   $("#recordStart").disabled = false;
   $("#recordStop").disabled = true;
   $("#recordDot").classList.remove("recording");
-  renderRecorded();
+  renderRecorded(); if(window.__saveDiario) window.__saveDiario(activity);
   toast("Attività salvata: " + fmtKm(activity.km));
   setView("percorsi");
 });
@@ -820,10 +867,6 @@ function setView(view){
 document.querySelectorAll(".nav button").forEach(btn =>
   btn.addEventListener("click", () => setView(btn.dataset.view)));
 
-$("#sheetHandle").addEventListener("click", () => {
-  document.body.classList.toggle("sheet-expanded");
-  setTimeout(() => map.invalidateSize(), 280);
-});
 
 /* ---------- Avvio: dalla mappa ---------- */
 renderSports();
@@ -832,6 +875,209 @@ renderDiscover();
 renderSaved();
 renderRecorded();
 setView("mappa");
+
+/* ===== Funzioni portate dalla 1.19.0 ===== */
+const escHtml=t=>String(t||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* --- Sheet trascinabile --- */
+(function(){const sheet=$("#sheet"),handle=$("#sheetHandle");let startY=null,startH=0,moved=false;
+ handle.addEventListener("pointerdown",e=>{startY=e.clientY;startH=sheet.offsetHeight;moved=false;document.body.classList.add("sheet-dragging");handle.setPointerCapture(e.pointerId);});
+ handle.addEventListener("pointermove",e=>{if(startY===null)return;const dy=startY-e.clientY;if(Math.abs(dy)>6)moved=true;if(moved){sheet.style.height=Math.max(58,Math.min(innerHeight*0.72,startH+dy))+"px";}});
+ const end=e=>{if(startY===null)return;const dy=startY-e.clientY;startY=null;document.body.classList.remove("sheet-dragging");sheet.style.height="";
+   if(!moved){document.body.classList.toggle("sheet-expanded");document.body.classList.remove("sheet-closed");}
+   else if(dy>60){document.body.classList.add("sheet-expanded");document.body.classList.remove("sheet-closed");}
+   else if(dy<-60){if(document.body.classList.contains("sheet-expanded"))document.body.classList.remove("sheet-expanded");else document.body.classList.add("sheet-closed");}
+   setTimeout(()=>map.invalidateSize(),280);};
+ handle.addEventListener("pointerup",end);handle.addEventListener("pointercancel",end);
+ handle.addEventListener("click",e=>{e.preventDefault();});})();
+/* --- Diario --- */
+function getDiario(){try{return JSON.parse(localStorage.getItem("ciclabili_diario_v1")||"[]")}catch(e){return[]}}
+function renderDiario(){const d=getDiario();const now=new Date();const month=d.filter(x=>{const t=new Date(x.when);return t.getMonth()===now.getMonth()&&t.getFullYear()===now.getFullYear()});
+ const sum=a=>a.reduce((s,x)=>s+(x.km||0),0);
+ $("#diarioBox").innerHTML=d.length?`<p><b>${fmtKm(sum(month))}</b> questo mese · <b>${fmtKm(sum(d))}</b> in totale · ${d.length} uscite</p>`+
+  d.slice(0,10).map(x=>`<div class="profile-row"><span><b>${fmtKm(x.km||0)}</b><small>${new Date(x.when).toLocaleString("it-IT")} · ${x.mins||0} min</small></span></div>`).join("")
+  :`<div class="empty">Nessun giro nel diario. Registra un'uscita e fermala: finirà qui.</div>`;}
+window.__saveDiario=a=>{const d=getDiario();d.unshift({when:Date.now(),km:a.km,mins:a.minutes});localStorage.setItem("ciclabili_diario_v1",JSON.stringify(d.slice(0,200)));renderDiario();};
+/* --- Filtri piste caricate (solo campi reali OSM) --- */
+function filterFeatures(list,f){const q=(f.q||"").trim().toLowerCase();return list.filter(feat=>{const p=feat.properties||{};
+ if(f.type&&p.layer!==f.type)return false; if(f.surface&&(p.surface||"")!==f.surface)return false;
+ if(q&&((p.name||"")+" "+(p.ref||"")+" "+(p.network||"")).toLowerCase().indexOf(q)<0)return false; return true;});}
+function applyPathFilter(){const sel=$("#pathSurface");const surfaces={};loadedFeatures.forEach(f=>{if(f.properties.surface)surfaces[f.properties.surface]=1});
+ const cur=sel.value;sel.innerHTML='<option value="">Superficie: tutte</option>'+Object.keys(surfaces).sort().map(v=>`<option value="${escHtml(v)}">${escHtml(v)}</option>`).join("");
+ sel.value=surfaces[cur]?cur:"";
+ const res=filterFeatures(loadedFeatures,{q:$("#pathSearch").value,type:$("#pathType").value,surface:sel.value});
+ $("#pathStatus").textContent=!loadedFeatures.length?"Nessuna pista caricata: ingrandisci la mappa (zoom 12+) nella zona che ti interessa."
+  :!res.length?"Nessun tratto corrisponde alla ricerca.":res.length+" tratti su "+loadedFeatures.length+" caricati.";
+ $("#pathResults").innerHTML=res.slice(0,20).map((f,i)=>{const p=f.properties;return `<button class="list-btn" data-path="${i}">${escHtml(p.name||p.ref||"Tratto senza nome")}${p.ref&&p.name?" ("+escHtml(p.ref)+")":""} · ${fmtKm(p.length_km||0)}${p.surface?" · "+escHtml(p.surface):""}</button>`}).join("");
+ $("#pathResults").querySelectorAll("[data-path]").forEach(b=>b.onclick=()=>{const f=res[Number(b.dataset.path)];const mid=f.coords[Math.floor(f.coords.length/2)];setView("mappa");map.setView(mid,Math.max(map.getZoom(),14));});}
+["pathSearch","pathType","pathSurface"].forEach(id=>$("#"+id).addEventListener("input",applyPathFilter));
+/* --- Segnalazioni locali --- */
+function getReports(){try{return JSON.parse(localStorage.getItem("ciclabili_reports_v1")||"[]")}catch(e){return[]}}
+function renderReports(){const list=getReports();$("#reportList").innerHTML=list.map((r,i)=>`<div class="profile-row"><span><b>${escHtml(r.type)}</b><small>${escHtml(r.text)} · ${escHtml(r.when)}</small></span><span><button class="btn secondary" data-share="${i}">Condividi</button> <button class="btn secondary" data-del="${i}">Elimina</button></span></div>`).join("");
+ $("#reportList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const l=getReports();l.splice(Number(b.dataset.del),1);localStorage.setItem("ciclabili_reports_v1",JSON.stringify(l));renderReports();});
+ $("#reportList").querySelectorAll("[data-share]").forEach(b=>b.onclick=async()=>{const r=getReports()[Number(b.dataset.share)];
+  const text=`Segnalazione pista: ${r.type}\n${r.text}\nhttps://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lon}#map=17/${r.lat}/${r.lon}`;
+  if(navigator.share)try{await navigator.share({text})}catch(e){} else{await navigator.clipboard.writeText(text);toast("Segnalazione copiata");}});}
+$("#saveReportBtn").onclick=()=>{const c=lastGpsPos?[lastGpsPos.coords.latitude,lastGpsPos.coords.longitude]:[map.getCenter().lat,map.getCenter().lng];
+ const list=getReports();list.unshift({type:$("#reportType").value,text:$("#reportText").value.trim(),lat:c[0],lon:c[1],when:new Date().toLocaleString("it-IT")});
+ localStorage.setItem("ciclabili_reports_v1",JSON.stringify(list));$("#reportText").value="";
+ $("#reportStatus").textContent="Salvata sul telefono ("+(lastGpsPos?"posizione GPS già nota":"centro mappa")+"). Non inviata a nessun server.";renderReports();};
+/* --- SOS --- */
+function emergencyText(lat,lon,acc){return `🆘 Mi trovo qui (in bicicletta)\nCoordinate: ${lat.toFixed(5)}, ${lon.toFixed(5)}${acc>0?" (precisione circa "+Math.round(acc)+" m)":""}\nhttps://www.openstreetmap.org/?mlat=${lat.toFixed(5)}&mlon=${lon.toFixed(5)}#map=18/${lat.toFixed(5)}/${lon.toFixed(5)}`;}
+function sosPosition(cb){$("#sosStatus").textContent="Cerco la posizione GPS...";
+ if(!navigator.geolocation){$("#sosStatus").textContent="GPS non disponibile.";return;}
+ navigator.geolocation.getCurrentPosition(p=>{showPosition(p,false);$("#sosStatus").textContent="Posizione trovata.";cb(p);},
+  ()=>{$("#sosStatus").textContent=lastGpsPos?"GPS non risponde: uso l'ultima posizione nota.":"Posizione non disponibile: controlla permesso e GPS.";if(lastGpsPos)cb(lastGpsPos);},
+  {enableHighAccuracy:true,timeout:12000,maximumAge:0});}
+$("#sosBtn").onclick=()=>setView("profilo");
+$("#sosShare").onclick=()=>sosPosition(async p=>{const text=emergencyText(p.coords.latitude,p.coords.longitude,p.coords.accuracy);
+ if(navigator.share)try{await navigator.share({title:"La mia posizione",text})}catch(e){} else{await navigator.clipboard.writeText(text);toast("Posizione copiata");}});
+$("#sosCopy").onclick=()=>sosPosition(async p=>{await navigator.clipboard.writeText(emergencyText(p.coords.latitude,p.coords.longitude,p.coords.accuracy));toast("Posizione copiata");});
+/* --- Offline semplificato: tile in IndexedDB + zone piste --- */
+function idbTiles(){return new Promise((res,rej)=>{const r=indexedDB.open("ciclabile-koomot",1);
+ r.onupgradeneeded=()=>r.result.createObjectStore("tiles");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function tilePut(k,blob){const db=await idbTiles();return new Promise(res=>{const t=db.transaction("tiles","readwrite");t.objectStore("tiles").put(blob,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false);});}
+async function tileGet(k){try{const db=await idbTiles();return await new Promise(res=>{const r=db.transaction("tiles","readonly").objectStore("tiles").get(k);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null);});}catch(e){return null}}
+/* tile offline: se la rete fallisce, Leaflet chiede l'immagine salvata */
+LAYERS.forEach((Lr,li)=>{Lr.layer.on("tileerror",async e=>{const c=e.coords;const blob=await tileGet(li+"_"+c.z+"_"+c.x+"_"+c.y);
+ if(blob&&e.tile&&!e.tile.dataset.offline){e.tile.dataset.offline="1";e.tile.src=URL.createObjectURL(blob);}});});
+function getZones(){try{return JSON.parse(localStorage.getItem("ciclabili_zones_v1")||"[]")}catch(e){return[]}}
+function renderZones(){const z=getZones();$("#zoneList").innerHTML=z.map((x,i)=>`<div class="profile-row"><span><b>${escHtml(x.name)}</b><small>${new Date(x.ts).toLocaleString("it-IT")} · ${x.feats?x.feats.length:0} tratti piste</small></span><button class="btn secondary" data-zone="${i}">Apri</button></div>`).join("");
+ $("#zoneList").querySelectorAll("[data-zone]").forEach(b=>b.onclick=()=>{const x=getZones()[Number(b.dataset.zone)];setView("mappa");
+  if(x.bbox)map.fitBounds([[x.bbox[0],x.bbox[1]],[x.bbox[2],x.bbox[3]]]);
+  if(x.feats&&x.feats.length){loadedFeatures=x.feats;cycleLayerGroup.clearLayers();x.feats.forEach(f=>L.polyline(f.coords,{color:f.properties.layer==="officiale"?"#1B6AC9":"#168A45",weight:3}).addTo(cycleLayerGroup));applyPathFilter();setMapStatus(x.feats.length+" tratti dalla zona offline salvata");}});}
+$("#offlineSave").onclick=async()=>{const zc=Math.min(17,Math.max(12,map.getZoom()));const b=map.getBounds();const jobs=[];
+ [zc-1,zc,zc+1].forEach(z=>{if(z<11||z>17)return;const nw=map.project([b.getNorth(),b.getWest()],z),se=map.project([b.getSouth(),b.getEast()],z);
+  for(let x=Math.floor(nw.x/256);x<=Math.floor(se.x/256);x++)for(let y=Math.floor(nw.y/256);y<=Math.floor(se.y/256);y++)jobs.push({z,x,y});});
+ if(jobs.length>600){$("#offlineStatus").textContent="Zona troppo grande: "+jobs.length+" tile (max 600). Ingrandisci la mappa.";return;}
+ const li=state.layerIndex;const tpl=li===0?"https://a.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png":"https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+ let done=0,ok=0;$("#offlineStatus").textContent="Scarico "+jobs.length+" tile...";
+ for(let i=0;i<jobs.length;i+=6){await Promise.all(jobs.slice(i,i+6).map(async j=>{try{const r=await fetch(tpl.replace("{z}",j.z).replace("{x}",j.x).replace("{y}",j.y));
+   if(r.ok&&await tilePut(li+"_"+j.z+"_"+j.x+"_"+j.y,await r.blob()))ok++;}catch(e){}done++;}));
+  $("#offlineStatus").textContent=`Scaricate ${ok}/${jobs.length} tile...`;}
+ const zones=getZones();zones.unshift({name:"Zona "+new Date().toLocaleDateString("it-IT")+" "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}),
+  bbox:[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()],ts:Date.now(),feats:loadedFeatures.slice(0,800)});
+ try{localStorage.setItem("ciclabili_zones_v1",JSON.stringify(zones.slice(0,8)));}catch(e){$("#offlineStatus").textContent="Tile scaricate ("+ok+"), ma piste zona non salvate: memoria piena.";renderZones();return;}
+ $("#offlineStatus").textContent=`Offline pronto: ${ok} tile e ${Math.min(loadedFeatures.length,800)} tratti piste salvati.`;renderZones();};
+$("#offlineClear").onclick=async()=>{localStorage.removeItem("ciclabili_zones_v1");
+ try{const db=await idbTiles();db.transaction("tiles","readwrite").objectStore("tiles").clear();}catch(e){}
+ renderZones();$("#offlineStatus").textContent="Dati offline cancellati.";};
+/* --- Percorso BRouter/OSRM + navigazione --- */
+let routeA=null,routeB=null,routeMode=localStorage.getItem("ciclabili_routemode_v1")==="fast"?"fast":"safe";
+let routeLine=null,currentRoute=null,navigating=false,navIdx=0,spokenKey="",lastReroute=0;
+function syncMode(){$("#modeSafe").classList.toggle("on",routeMode==="safe");$("#modeFast").classList.toggle("on",routeMode==="fast");}
+$("#modeSafe").onclick=()=>{routeMode="safe";localStorage.setItem("ciclabili_routemode_v1","safe");syncMode();};
+$("#modeFast").onclick=()=>{routeMode="fast";localStorage.setItem("ciclabili_routemode_v1","fast");syncMode();};
+function routeInfo(){$("#routeInfo").textContent="Partenza: "+(routeA?routeA.map(v=>v.toFixed(4)).join(", "):"da scegliere")+" · Arrivo: "+(routeB?routeB.map(v=>v.toFixed(4)).join(", "):"da scegliere");}
+$("#setA").onclick=()=>{routeA=[map.getCenter().lat,map.getCenter().lng];routeInfo();toast("Partenza impostata sul centro mappa");};
+$("#setB").onclick=()=>{routeB=[map.getCenter().lat,map.getCenter().lng];routeInfo();toast("Arrivo impostato sul centro mappa");};
+$("#setAGps").onclick=()=>{if(!navigator.geolocation){toast("GPS non disponibile");return;}
+ navigator.geolocation.getCurrentPosition(p=>{showPosition(p,true);routeA=[p.coords.latitude,p.coords.longitude];routeInfo();toast("Partenza: tua posizione");},
+ ()=>toast("Permesso GPS negato o posizione non disponibile"),{enableHighAccuracy:true,timeout:12000});};
+function elevGainLoss(ele){let up=0,down=0,prev=null;ele.forEach(e=>{if(e==null||!isFinite(e))return;if(prev!==null){const d=e-prev;if(Math.abs(d)>=2){if(d>0)up+=d;else down-=d;prev=e;}}else prev=e;});return{up:Math.round(up),down:Math.round(down)};}
+function bikePctFromMessages(msgs){if(!Array.isArray(msgs)||msgs.length<2)return null;let tot=0,bike=0;
+ const head=msgs[0];const di=head.indexOf("Distance"),ti=head.indexOf("WayTags");
+ if(di<0)return null;
+ for(let i=1;i<msgs.length;i++){const d=parseFloat(msgs[i][di])||0;tot+=d;const tags=ti>=0?String(msgs[i][ti]||""):"";
+  if(/highway=cycleway|cycleway=(track|lane|opposite_lane|share_busway)|bicycle=designated|route=bicycle/.test(tags))bike+=d;}
+ return tot>0?Math.round(bike/tot*100):null;}
+function bearing(a,b){const y=Math.sin((b[1]-a[1])*Math.PI/180)*Math.cos(b[0]*Math.PI/180);
+ const x=Math.cos(a[0]*Math.PI/180)*Math.sin(b[0]*Math.PI/180)-Math.sin(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.cos((b[1]-a[1])*Math.PI/180);
+ return (Math.atan2(y,x)*180/Math.PI+360)%360;}
+function stepsFromCoords(coords){const steps=[{lat:coords[0][0],lon:coords[0][1],type:"depart",mod:"",name:"",dist:0}];
+ let acc=0,prevB=bearing(coords[0],coords[1]);
+ for(let i=1;i<coords.length-1;i++){const d=haversine(coords[i-1],coords[i]);acc+=d;const b=bearing(coords[i],coords[i+1]);
+  let diff=((b-prevB+540)%360)-180;
+  if(Math.abs(diff)>=35&&acc>=60){steps.push({lat:coords[i][0],lon:coords[i][1],type:"turn",mod:diff>0?(diff>120?"sharp right":"right"):(diff<-120?"sharp left":"left"),name:"",dist:acc});acc=0;prevB=b;}}
+ acc+=haversine(coords[coords.length-2],coords[coords.length-1]);
+ steps.push({lat:coords[coords.length-1][0],lon:coords[coords.length-1][1],type:"arrive",mod:"",name:"",dist:acc});return steps;}
+function parseBrouter(data){const f=data&&data.features&&data.features[0];
+ if(!f||!f.geometry||!f.geometry.coordinates||f.geometry.coordinates.length<2)throw new Error("nessun percorso");
+ const p=f.properties||{},c=f.geometry.coordinates;
+ const coords=c.map(x=>[x[1],x[0]]),ele=c.map(x=>x.length>2?parseFloat(x[2]):null);
+ let km=parseFloat(p["track-length"])/1000;if(!isFinite(km)||km<=0){km=0;for(let i=1;i<coords.length;i++)km+=haversine(coords[i-1],coords[i])/1000;}
+ let secs=parseFloat(p["total-time"]);if(!isFinite(secs)||secs<=0)secs=km/15*3600;
+ const hasEle=ele.some(e=>e!=null&&isFinite(e));const eg=hasEle?elevGainLoss(ele):{up:null,down:null};
+ return{coords,ele:hasEle?ele:null,km,secs,up:eg.up,down:eg.down,pctBike:bikePctFromMessages(p.messages),steps:stepsFromCoords(coords),source:"BRouter"};}
+async function routeBrouter(a,b){const profile=routeMode==="fast"?"fastbike":"safety";
+ const url="https://brouter.de/brouter?lonlats="+a[1]+","+a[0]+"%7C"+b[1]+","+b[0]+"&profile="+profile+"&alternativeidx=0&format=geojson";
+ const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),25000);
+ try{const res=await fetch(url,{signal:ctrl.signal});const txt=await res.text();
+  if(!res.ok||txt.trim().charAt(0)!=="{")throw new Error("BRouter non disponibile");return parseBrouter(JSON.parse(txt));}
+ finally{clearTimeout(t);}}
+async function routeOsrm(a,b){const url="https://routing.openstreetmap.de/routed-bike/route/v1/driving/"+a[1]+","+a[0]+";"+b[1]+","+b[0]+"?overview=full&geometries=geojson&steps=true";
+ const res=await fetch(url);const data=await res.json();
+ if(!data.routes||!data.routes.length)throw new Error("nessun percorso");
+ const r=data.routes[0];
+ return{coords:r.geometry.coordinates.map(c=>[c[1],c[0]]),ele:null,km:r.distance/1000,secs:r.duration,up:null,down:null,pctBike:null,source:"OSRM (riserva)",
+  steps:((r.legs&&r.legs[0]&&r.legs[0].steps)||[]).map(st=>({lat:st.maneuver.location[1],lon:st.maneuver.location[0],type:st.maneuver.type,mod:st.maneuver.modifier||"",name:st.name||"",dist:st.distance}))};}
+function fmtTime(secs){const m=Math.round(secs/60);return m>=60?Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min":m+" min";}
+function elevationSvg(r){if(!r.ele)return "";const pts=[];let cum=0;const N=Math.min(120,r.coords.length);
+ for(let i=1;i<r.coords.length;i++)cum+=haversine(r.coords[i-1],r.coords[i]);
+ let acc=0;const cumArr=[0];for(let i=1;i<r.coords.length;i++){acc+=haversine(r.coords[i-1],r.coords[i]);cumArr.push(acc);}
+ const ele=r.ele.filter(e=>e!=null&&isFinite(e));if(ele.length<2)return "";
+ const mn=Math.min(...ele),mx=Math.max(...ele),span=Math.max(mx-mn,20);
+ for(let k=0;k<N;k++){const idx=Math.round(k*(r.coords.length-1)/(N-1));const e=r.ele[idx];if(e==null)continue;
+  pts.push((cumArr[idx]/cum*300).toFixed(1)+","+(52-(e-mn)/span*44).toFixed(1));}
+ return `<h4>Profilo altimetrico (${Math.round(mn)}–${Math.round(mx)} m)</h4><svg viewBox="0 0 300 56" preserveAspectRatio="none" style="width:100%;height:64px" role="img" aria-label="Profilo altimetrico"><polyline points="${pts.join(" ")}" fill="none" stroke="#1B6AC9" stroke-width="2"/></svg>`;}
+async function calcRoute(){if(!routeA||!routeB){toast("Scegli prima partenza e arrivo");return;}
+ $("#routeInfo").textContent="Calcolo il percorso "+(routeMode==="safe"?"più sicuro":"più veloce")+"...";
+ let r,fallback=false;
+ try{r=await routeBrouter(routeA,routeB);}catch(e){try{r=await routeOsrm(routeA,routeB);fallback=true;}
+  catch(e2){$("#routeInfo").textContent="Percorso non calcolato: serve connessione e i servizi BRouter/OSRM non rispondono.";return;}}
+ currentRoute=r;
+ if(routeLine)map.removeLayer(routeLine);
+ routeLine=L.polyline(r.coords,{color:"#1B6AC9",weight:6,opacity:.92}).addTo(map);
+ setView("mappa");map.fitBounds(routeLine.getBounds(),{padding:[30,30]});
+ const summary=(routeMode==="safe"?"🛡️ Più sicuro":"⚡ Più veloce")+": "+fmtKm(r.km)+" · "+fmtTime(r.secs)
+  +(r.up!=null?" · ↑"+r.up+" m ↓"+r.down+" m":"")+(r.pctBike!=null?" · 🚲 "+r.pctBike+"% su ciclabile":"");
+ $("#routeInfo").textContent=summary+(fallback?" (BRouter non risponde: usato OSRM, senza dislivello e % ciclabile)":"");
+ $("#routeSummary").innerHTML=`<h3 style="margin:0 0 6px">${summary}</h3><p style="color:var(--muted);margin:0">Fonte: ${r.source}. Il percorso può usare anche strade normali, non solo piste.</p>${elevationSvg(r)}
+  <div class="tool-row" style="margin-top:12px"><button class="btn" id="startNavBtn">▶ Avvia navigazione</button><button class="btn secondary" id="closeSummary">Chiudi</button></div>`;
+ $("#routeSummary").classList.add("open");
+ $("#closeSummary").onclick=()=>$("#routeSummary").classList.remove("open");
+ $("#startNavBtn").onclick=startNav;}
+$("#calcRouteBtn").onclick=calcRoute;
+function navArrow(st){if(st.type==="arrive")return "🏁";const m=st.mod||"";
+ if(m.includes("sharp left")||m.includes("uturn"))return "↩️";if(m.includes("left"))return m.includes("slight")?"↖️":"⬅️";
+ if(m.includes("right"))return m.includes("slight")?"↗️":"➡️";return "⬆️";}
+function navInstruction(st){if(st.type==="arrive")return "Arrivo a destinazione";
+ const m=st.mod||"";let t=m.includes("left")?"Gira a sinistra":m.includes("right")?"Gira a destra":m.includes("uturn")?"Fai inversione":"Prosegui dritto";
+ if(st.name)t+=" su "+st.name;return t;}
+function speakNav(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t);u.lang="it-IT";speechSynthesis.speak(u);}catch(e){}}
+function distToRoute(lat,lon){if(!currentRoute)return 0;let best=Infinity;
+ currentRoute.coords.forEach(c=>{const d=haversine([lat,lon],c);if(d<best)best=d;});return best;}
+function startNav(){if(!currentRoute){toast("Calcola prima un percorso");return;}
+ navigating=true;navIdx=0;spokenKey="";$("#routeSummary").classList.remove("open");
+ $("#navBanner").style.display="flex";$("#navText").textContent="Navigazione avviata: segui la linea blu";
+ speakNav("Navigazione avviata");
+ if(!navigator.geolocation){toast("GPS non disponibile");return;}
+ if(state.gpsWatch===null||state.gpsWatch===undefined)
+  state.gpsWatch=navigator.geolocation.watchPosition(p=>showPosition(p,true),
+   ()=>toast("Segnale GPS debole o permesso negato"),{enableHighAccuracy:true,maximumAge:1000,timeout:15000});}
+function stopNav(){navigating=false;$("#navBanner").style.display="none";
+ if(state.gpsWatch!==null&&state.gpsWatch!==undefined&&!state.recording){navigator.geolocation.clearWatch(state.gpsWatch);state.gpsWatch=null;}
+ try{speechSynthesis.cancel()}catch(e){}}
+$("#navStop").onclick=()=>{stopNav();toast("Navigazione fermata");};
+window.__navUpdate=pos=>{if(!navigating||!currentRoute||!currentRoute.steps.length)return;
+ const lat=pos.coords.latitude,lon=pos.coords.longitude;
+ if(distToRoute(lat,lon)>70&&Date.now()-lastReroute>20000){lastReroute=Date.now();routeA=[lat,lon];
+  speakNav("Fuori percorso, ricalcolo");toast("Fuori percorso: ricalcolo...");
+  calcRoute().then(()=>{if(currentRoute){navigating=true;navIdx=0;$("#navBanner").style.display="flex";}});return;}
+ const steps=currentRoute.steps;
+ while(navIdx<steps.length-1&&haversine([lat,lon],[steps[navIdx+1].lat,steps[navIdx+1].lon])<25)navIdx++;
+ const next=steps[Math.min(navIdx+1,steps.length-1)];
+ const dNext=Math.round(haversine([lat,lon],[next.lat,next.lon]));
+ let remain=0;for(let i=navIdx;i<steps.length;i++)remain+=steps[i].dist||0;
+ const mins=Math.max(1,Math.round(remain/1000/15*60));
+ const spd=pos.coords.speed?(" · "+Math.round(pos.coords.speed*3.6)+" km/h"):"";
+ $("#navArrow").textContent=navArrow(next);
+ $("#navText").innerHTML=escHtml(navInstruction(next))+(dNext>30?" tra "+dNext+" m":"")+"<br><small>Restano "+fmtKm(remain/1000)+" · circa "+mins+" min"+spd+"</small>";
+ const key=navIdx+":"+(dNext<60?"near":"far");
+ if(dNext<220&&spokenKey!==key){spokenKey=key;speakNav(navInstruction(next)+(dNext>=60?" tra "+dNext+" metri":""));}
+ if(next.type==="arrive"&&dNext<30){speakNav("Sei arrivato a destinazione");stopNav();toast("🏁 Sei arrivato");}};
+syncMode();renderDiario();renderReports();renderZones();applyPathFilter();
+
 </script>
 </body>
 </html>
