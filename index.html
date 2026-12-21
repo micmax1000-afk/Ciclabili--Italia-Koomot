@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#168A45">
+<title>Ciclabile Italia</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --green:#168A45; --green-dark:#0B3D24; --green-soft:#E7F4EC;
+  --ink:#17211B; --muted:#68736B; --line:#E4E8E2; --bg:#F7F8F5;
+  --orange:#E4572E; --blue:#1B6AC9; --nav-h:68px;
+  --shadow:0 10px 30px rgba(11,61,36,.18);
+  --radius:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#0B3D24}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+#app{position:relative;max-width:520px;height:100dvh;margin:0 auto;overflow:hidden;background:var(--bg);box-shadow:0 0 60px rgba(0,0,0,.35)}
+#map{position:absolute;inset:0;bottom:var(--nav-h);z-index:1;background:#E8EFE6}
+.leaflet-control-attribution{font-size:9px!important;background:rgba(255,255,255,.82)!important}
+.leaflet-control-zoom{display:none}
+
+/* Top bar */
+.topbar{position:absolute;z-index:600;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:10px;pointer-events:none}
+.brand{pointer-events:auto;display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.96);border-radius:16px;padding:7px 12px 7px 7px;box-shadow:var(--shadow)}
+.brand .logo{width:38px;height:38px;border-radius:11px;background:var(--green);display:grid;place-items:center;color:#fff}
+.brand b{display:block;font-size:15px;line-height:1.05;letter-spacing:-.02em}
+.brand b span{color:var(--green)}
+.brand small{display:block;font-size:10px;color:var(--muted);font-weight:600}
+.top-actions{margin-left:auto;display:flex;gap:8px;pointer-events:auto}
+.icon-btn{width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center;color:var(--ink)}
+.icon-btn.active{background:var(--green);color:#fff}
+svg.ic{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Sport chips */
+.chips{position:absolute;z-index:600;top:calc(70px + env(safe-area-inset-top));left:0;right:0;display:flex;gap:8px;padding:2px 12px 8px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.97);border:1px solid rgba(0,0,0,.04);box-shadow:0 4px 14px rgba(11,61,36,.14);padding:9px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.chip.active{background:var(--green-dark);color:#fff}
+
+/* Search */
+.search-panel{position:absolute;z-index:700;top:calc(66px + env(safe-area-inset-top));left:12px;right:12px;background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:10px;display:none}
+.search-panel.open{display:block}
+.search-row{display:flex;gap:8px}
+.search-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;outline:none}
+.search-row input:focus{border-color:var(--green)}
+.btn{background:var(--green);color:#fff;font-weight:800;border-radius:12px;padding:12px 16px}
+.btn.secondary{background:var(--green-soft);color:var(--green-dark)}
+.btn:disabled{opacity:.55}
+.search-results{margin-top:6px;max-height:46dvh;overflow:auto}
+.search-results button{display:block;width:100%;text-align:left;padding:11px 8px;border-top:1px solid var(--line);font-size:14px}
+.search-results small{color:var(--muted)}
+
+/* Map controls */
+.map-controls{position:absolute;z-index:600;right:12px;top:34%;display:flex;flex-direction:column;gap:10px}
+.gps-btn{position:absolute;z-index:600;right:12px;bottom:calc(var(--nav-h) + 178px);background:var(--green);color:#fff;font-weight:800;border-radius:999px;padding:12px 16px;box-shadow:var(--shadow);display:flex;gap:8px;align-items:center;transition:bottom .25s}
+body.sheet-expanded .gps-btn{bottom:calc(var(--nav-h) + 46dvh)}
+.status-pill{position:absolute;z-index:600;left:12px;bottom:calc(var(--nav-h) + 178px);max-width:62%;background:rgba(255,255,255,.96);border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700;color:var(--green-dark);box-shadow:0 4px 14px rgba(11,61,36,.16);transition:bottom .25s}
+body.sheet-expanded .status-pill{bottom:calc(var(--nav-h) + 46dvh)}
+
+/* Bottom sheet */
+.sheet{position:absolute;z-index:650;left:0;right:0;bottom:var(--nav-h);height:168px;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -12px 34px rgba(11,61,36,.20);transition:height .25s ease;display:flex;flex-direction:column}
+body.sheet-expanded .sheet{height:54dvh}
+.sheet-handle{padding:8px 16px 4px;text-align:left;width:100%}
+.sheet-handle:before{content:"";display:block;width:44px;height:5px;border-radius:99px;background:#D8DED8;margin:0 auto 10px}
+.sheet-head{display:flex;align-items:baseline;gap:8px}
+.sheet-head h2{margin:0;font-size:19px;letter-spacing:-.02em}
+.sheet-head span{color:var(--muted);font-size:12px;font-weight:700}
+.sheet-head .show-all{margin-left:auto;color:var(--green);font-weight:800;font-size:13px}
+.route-row{display:flex;gap:12px;overflow-x:auto;padding:10px 16px 18px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.route-row::-webkit-scrollbar{display:none}
+body.sheet-expanded .route-row{flex-direction:column;overflow-y:auto;overflow-x:hidden}
+.route-card{flex:0 0 86%;scroll-snap-align:start;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center}
+body.sheet-expanded .route-card{flex:none;width:100%}
+.route-thumb{width:64px;height:64px;flex:0 0 64px;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:26px}
+.route-card h3{margin:0 0 3px;font-size:16px;letter-spacing:-.01em}
+.route-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.35}
+.route-meta{display:flex;gap:12px;margin-top:8px;font-size:13px;font-weight:800}
+.route-meta span{white-space:nowrap}
+.route-meta small{display:block;color:var(--muted);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+.badge{display:inline-block;background:var(--green-soft);color:var(--green-dark);font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 8px;margin-bottom:6px}
+
+/* Panels: Scopri / Percorsi / Registra / Profilo */
+.panel{position:absolute;z-index:680;left:0;right:0;top:0;bottom:var(--nav-h);background:var(--bg);overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 16px 28px;display:none}
+.panel.open{display:block}
+.panel h1{margin:4px 0 4px;font-size:30px;letter-spacing:-.035em}
+.panel .sub{color:var(--muted);margin:0 0 18px;line-height:1.45}
+.big-card{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-bottom:14px;text-align:left;width:100%;padding:0}
+.big-card .cover{height:132px;display:flex;align-items:flex-end;padding:14px;color:#fff}
+.big-card .cover b{font-size:21px;letter-spacing:-.02em;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.big-card .body{padding:14px}
+.big-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+.empty{background:#fff;border:1px dashed #CBD5CC;border-radius:18px;padding:20px;color:var(--muted);line-height:1.5}
+.record-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.stat-box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+.stat-box b{font-size:28px;letter-spacing:-.03em}
+.stat-box small{display:block;color:var(--muted);font-weight:700;text-transform:uppercase;font-size:10px;letter-spacing:.06em;margin-top:2px}
+.record-actions{display:flex;gap:10px}
+.record-actions .btn{flex:1;padding:16px;border-radius:16px;font-size:16px}
+.btn.danger{background:var(--orange)}
+.profile-row{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px;display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:left}
+.profile-row small{color:var(--muted);display:block;margin-top:2px;line-height:1.4}
+
+/* Route detail */
+.detail{position:absolute;z-index:750;left:0;right:0;bottom:var(--nav-h);max-height:78dvh;overflow-y:auto;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -16px 44px rgba(0,0,0,.28);padding:10px 18px 20px;transform:translateY(105%);transition:transform .28s ease}
+.detail.open{transform:none}
+.detail:before{content:"";display:block;width:44px;height:5px;border-radius:99px;background:#D8DED8;margin:2px auto 14px}
+.detail h2{margin:0;font-size:25px;letter-spacing:-.03em;line-height:1.1}
+.detail .fromto{color:var(--muted);margin:6px 0 14px;font-weight:600}
+.detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0}
+.detail-grid b{font-size:16px;letter-spacing:-.02em}
+.detail-grid small{display:block;color:var(--muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.detail h4{margin:18px 0 8px;font-size:14px}
+#elevation{width:100%;height:110px;display:block}
+.surface-bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#E7EAE5}
+.surface-bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:12px;margin-top:8px;font-weight:600}
+.detail-actions{display:flex;gap:10px;margin-top:20px}
+.detail-actions .btn{flex:1;padding:15px;border-radius:15px}
+.note{color:var(--muted);font-size:12px;line-height:1.5;margin-top:14px}
+.close-detail{float:right;width:38px;height:38px;border-radius:50%;background:var(--bg);font-size:18px}
+
+/* Bottom nav, stile Komoot */
+.nav{position:absolute;z-index:800;left:0;right:0;bottom:0;height:var(--nav-h);padding-bottom:env(safe-area-inset-bottom);background:rgba(255,255,255,.98);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr)}
+.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#7A857D;font-size:11px;font-weight:700;position:relative}
+.nav button.active{color:var(--green)}
+.nav button.active:before{content:"";position:absolute;top:0;width:34px;height:3px;border-radius:0 0 99px 99px;background:var(--green)}
+.nav .record-dot{width:46px;height:46px;margin-top:-22px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(22,138,69,.42);border:4px solid #fff}
+.nav .record-dot.recording{background:var(--orange)}
+
+.toast{position:absolute;z-index:900;left:50%;bottom:calc(var(--nav-h) + 18px);transform:translate(-50%,20px);background:var(--green-dark);color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:12px 18px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (min-width:560px){#app{height:100dvh}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="map" aria-label="Mappa delle ciclabili"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5.5 17.5 9 9h6l3.5 8.5M9 9 7.5 5H5m10 4-1.5-4h2"/></svg>
+      </div>
+      <div><b>Ciclabile <span>Italia</span></b><small>Piste e ciclovie</small></div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="searchToggle" aria-label="Cerca un luogo">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <button class="icon-btn" id="sportToggle" aria-label="Mostra o nascondi gli sport">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="chips" id="sportChips" aria-label="Tipo di attività"></nav>
+
+  <section class="search-panel" id="searchPanel">
+    <form class="search-row" id="searchForm">
+      <input id="searchInput" type="search" placeholder="Cerca una città, un luogo..." autocomplete="off" enterkeyhint="search">
+      <button class="btn" type="submit">Cerca</button>
+    </form>
+    <div class="search-results" id="searchResults"></div>
+  </section>
+
+  <div class="map-controls">
+    <button class="icon-btn" id="layerBtn" aria-label="Cambia mappa">
+      <svg class="ic" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
+    </button>
+    <button class="icon-btn" id="zoomIn" aria-label="Ingrandisci">+</button>
+    <button class="icon-btn" id="zoomOut" aria-label="Riduci">−</button>
+  </div>
+
+  <div class="status-pill" id="mapStatus">Ingrandisci la mappa per vedere le ciclabili</div>
+  <button class="gps-btn" id="gpsBtn">
+    <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+    Posizione GPS
+  </button>
+
+  <section class="sheet" id="sheet">
+    <button class="sheet-handle" id="sheetHandle" aria-label="Espandi o riduci i percorsi">
+      <span class="sheet-head">
+        <h2 id="sheetTitle">Percorsi in evidenza</h2>
+        <span id="sheetCount"></span>
+        <span class="show-all">Mostra tutti ›</span>
+      </span>
+    </button>
+    <div class="route-row" id="routeRow"></div>
+  </section>
+
+  <section class="panel" id="panel-scopri">
+    <h1>Scopri</h1>
+    <p class="sub">Grandi ciclovie e piste da provare in Italia. Tocca un percorso per vedere distanza, durata, dislivello e superficie.</p>
+    <div id="discoverList"></div>
+  </section>
+
+  <section class="panel" id="panel-percorsi">
+    <h1>I tuoi percorsi</h1>
+    <p class="sub">Percorsi salvati e attività registrate restano su questo telefono.</p>
+    <h3>Salvati</h3>
+    <div id="savedList"></div>
+    <h3 style="margin-top:24px">Registrati</h3>
+    <div id="recordedList"></div>
+  </section>
+
+  <section class="panel" id="panel-registra">
+    <h1>Registra</h1>
+    <p class="sub">Registra la tua uscita con il GPS. Alla fine puoi esportare la traccia in formato GPX.</p>
+    <div class="record-stats">
+      <div class="stat-box"><b id="recDistance">0,00</b><small>Chilometri</small></div>
+      <div class="stat-box"><b id="recTime">00:00</b><small>Tempo</small></div>
+      <div class="stat-box"><b id="recSpeed">0,0</b><small>Velocità km/h</small></div>
+      <div class="stat-box"><b id="recPoints">0</b><small>Punti GPS</small></div>
+    </div>
+    <div class="record-actions">
+      <button class="btn" id="recordStart">▶ Inizia</button>
+      <button class="btn danger" id="recordStop" disabled>■ Ferma e salva</button>
+    </div>
+    <p class="note">Tieni l'app aperta durante la registrazione. Il tracciamento in background dipende dai permessi Android e dal plugin GPS del progetto.</p>
+  </section>
+
+  <section class="panel" id="panel-profilo">
+    <h1>Profilo</h1>
+    <p class="sub">Impostazioni e fonti dati di Ciclabile Italia.</p>
+    <button class="profile-row" id="profileLayer"><span><b>Mappa</b><small id="profileLayerName">CyclOSM, pensata per la bici</small></span><span>›</span></button>
+    <div class="profile-row"><span><b>Dati mappa</b><small>© OpenStreetMap contributors, CyclOSM. Licenza ODbL.</small></span></div>
+    <div class="profile-row"><span><b>Ricerca luoghi</b><small>Nominatim di OpenStreetMap.</small></span></div>
+    <div class="profile-row"><span><b>Ciclabili in mappa</b><small>Caricate da OpenStreetMap con Overpass, solo nella zona visibile.</small></span></div>
+    <div class="profile-row"><span><b>Versione grafica</b><small>Nuova interfaccia in stile Komoot, apertura dalla mappa.</small></span></div>
+  </section>
+
+  <section class="detail" id="detail" aria-live="polite"></section>
+
+  <nav class="nav" aria-label="Navigazione principale">
+    <button data-view="scopri">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>Scopri
+    </button>
+    <button data-view="percorsi">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h6a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6"/></svg>Percorsi
+    </button>
+    <button data-view="registra">
+      <span class="record-dot" id="recordDot"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Registra
+    </button>
+    <button data-view="mappa" class="active">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/></svg>Mappa
+    </button>
+    <button data-view="profilo">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>Profilo
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+"use strict";
+
+/* ---------- Dati percorsi in evidenza ----------
+   Distanze e dislivelli sono valori indicativi da fonti pubbliche.
+   In futuro: sostituire con tracce GPX proprie o relazioni OpenStreetMap,
+   e calcolare profilo e superficie sulla traccia vera. */
+const ROUTES = [
+  {
+    id:"dolomiti", name:"Ciclabile delle Dolomiti", from:"Dobbiaco", to:"Cortina d'Ampezzo",
+    region:"Trentino-Alto Adige · Veneto", km:30.5, gain:360, difficulty:"Media",
+    surface:"Asfalto e sterrato", surfaceParts:[["Asfalto",55,"#3A3F3B"],["Sterrato",45,"#C9A227"]],
+    sports:["bici","mtb","gravel","trekking"], icon:"⛰️",
+    gradient:"linear-gradient(135deg,#14532D,#168A45 55%,#7FB069)",
+    start:[46.735,12.224], end:[46.540,12.135],
+    profile:[1241,1330,1440,1529,1410,1300,1224],
+    description:"Sul sedime di una vecchia linea ferroviaria, tra boschi di conifere, gallerie e pareti dolomitiche, con salita al Passo Cimabanche."
+  },
+  {
+    id:"alpe-adria", name:"Ciclovia Alpe Adria", from:"Tarvisio", to:"Grado",
+    region:"Friuli Venezia Giulia", km:176.9, gain:810, difficulty:"Media",
+    surface:"Prevalentemente asfalto", surfaceParts:[["Asfalto",85,"#3A3F3B"],["Sterrato",15,"#C9A227"]],
+    sports:["bici","mtb","strada","gravel","trekking"], icon:"🌊",
+    gradient:"linear-gradient(135deg,#0B3D24,#1B6AC9 130%)",
+    start:[46.505,13.578], end:[45.677,13.387],
+    profile:[754,816,640,430,250,108,45,0],
+    description:"Dalle Alpi Giulie alla laguna: ex ferrovia Pontebbana, colline friulane, Palmanova e Aquileia, fino al mare di Grado."
+  },
+  {
+    id:"naviglio", name:"Naviglio Grande", from:"Milano", to:"Abbiategrasso",
+    region:"Lombardia", km:20.0, gain:10, difficulty:"Facile",
+    surface:"Asfalto", surfaceParts:[["Asfalto",100,"#3A3F3B"]],
+    sports:["bici","strada"], icon:"🏙️",
+    gradient:"linear-gradient(135deg,#B7791F,#E4572E 140%)",
+    start:[45.452,9.175], end:[45.398,8.918],
+    profile:[122,118,112,106,100],
+    description:"L'alzaia pianeggiante e asfaltata che esce da Milano seguendo l'acqua del canale, ideale per una prima uscita."
+  },
+  {
+    id:"mincio", name:"Ciclabile del Mincio", from:"Mantova", to:"Peschiera del Garda",
+    region:"Lombardia · Veneto", km:43.5, gain:60, difficulty:"Facile",
+    surface:"Asfalto e tratti sterrati", surfaceParts:[["Asfalto",80,"#3A3F3B"],["Sterrato",20,"#C9A227"]],
+    sports:["bici","strada","gravel"], icon:"🌳",
+    gradient:"linear-gradient(135deg,#2F6B3A,#7FB069 130%)",
+    start:[45.157,10.791], end:[45.439,10.688],
+    profile:[20,28,38,45,55,70],
+    description:"Lungo il fiume Mincio, tra laghi di Mantova, Borghetto e il Parco del Mincio, fino al Lago di Garda."
+  }
+];
+
+const SPORTS = [
+  {id:"bici", label:"Bici", speed:15},
+  {id:"mtb", label:"MTB", speed:13},
+  {id:"strada", label:"Strada", speed:24},
+  {id:"gravel", label:"Gravel", speed:18},
+  {id:"trekking", label:"Trekking", speed:5}
+];
+
+const state = {
+  sport:"bici",
+  view:"mappa",
+  layerIndex:0,
+  saved:new Set(JSON.parse(localStorage.getItem("ciclabile:saved") || "[]")),
+  recorded:JSON.parse(localStorage.getItem("ciclabile:recorded") || "[]"),
+  gpsWatch:null,
+  recording:null
+};
+
+const $ = (s) => document.querySelector(s);
+const fmtKm = (km) => km.toFixed(1).replace(".", ",") + " km";
+function fmtDuration(route){
+  const speed = SPORTS.find(s => s.id === state.sport)?.speed || 15;
+  const climbHours = route.gain / 600;
+  const totalMin = Math.round((route.km / speed + climbHours) * 60);
+  const h = Math.floor(totalMin / 60), m = totalMin % 60;
+  return h ? `${h} h ${String(m).padStart(2,"0")} min` : `${m} min`;
+}
+let toastTimer;
+function toast(msg){
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+/* ---------- Mappa ---------- */
+const map = L.map("map", {zoomControl:false, attributionControl:true})
+  .setView([42.6, 12.6], 6);
+
+const LAYERS = [
+  {
+    name:"CyclOSM, pensata per la bici",
+    layer:L.tileLayer("https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png", {
+      maxZoom:20, subdomains:"abc",
+      attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="https://www.cyclosm.org">CyclOSM</a>'
+    })
+  },
+  {
+    name:"OpenStreetMap standard",
+    layer:L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom:19,
+      attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    })
+  }
+];
+LAYERS[0].layer.addTo(map);
+
+function cycleLayer(){
+  map.removeLayer(LAYERS[state.layerIndex].layer);
+  state.layerIndex = (state.layerIndex + 1) % LAYERS.length;
+  LAYERS[state.layerIndex].layer.addTo(map);
+  $("#profileLayerName").textContent = LAYERS[state.layerIndex].name;
+  toast("Mappa: " + LAYERS[state.layerIndex].name);
+}
+$("#layerBtn").addEventListener("click", cycleLayer);
+$("#profileLayer").addEventListener("click", cycleLayer);
+$("#zoomIn").addEventListener("click", () => map.zoomIn());
+$("#zoomOut").addEventListener("click", () => map.zoomOut());
+
+/* Segnaposti partenza e arrivo dei percorsi in evidenza */
+const routeMarkers = L.layerGroup().addTo(map);
+ROUTES.forEach((route, i) => {
+  const startIcon = L.divIcon({
+    className:"", iconSize:[30,30], iconAnchor:[15,28],
+    html:`<div style="width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#168A45;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3);display:grid;place-items:center"><span style="transform:rotate(45deg);color:#fff;font-weight:900;font-size:13px">${i+1}</span></div>`
+  });
+  L.marker(route.start, {icon:startIcon}).addTo(routeMarkers)
+    .on("click", () => openDetail(route.id));
+});
+
+/* ---------- Ciclabili OpenStreetMap con Overpass ---------- */
+const cycleLayerGroup = L.layerGroup().addTo(map);
+let overpassAbort = null;
+let overpassTimer = null;
+let lastBboxKey = "";
+
+function setMapStatus(text){ $("#mapStatus").textContent = text; }
+
+async function loadCycleways(){
+  const zoom = map.getZoom();
+  if (zoom < 12){
+    cycleLayerGroup.clearLayers();
+    lastBboxKey = "";
+    setMapStatus("Ingrandisci la mappa per vedere le ciclabili");
+    return;
+  }
+  const b = map.getBounds();
+  const bbox = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()]
+    .map(v => v.toFixed(4)).join(",");
+  if (bbox === lastBboxKey) return;
+  lastBboxKey = bbox;
+
+  if (overpassAbort) overpassAbort.abort();
+  overpassAbort = new AbortController();
+  setMapStatus("Carico le ciclabili OpenStreetMap...");
+
+  const query = `[out:json][timeout:25];
+(
+  way["highway"="cycleway"](${bbox});
+  way["bicycle"="designated"]["highway"~"path|track|footway"](${bbox});
+  relation["route"="bicycle"](${bbox});
+);
+out geom 400;`;
+
+  try{
+    const res = await fetch("https://overpass-api.de/api/interpreter", {
+      method:"POST",
+      body:new URLSearchParams({data:query}),
+      signal:overpassAbort.signal
+    });
+    if (!res.ok) throw new Error("Overpass " + res.status);
+    const data = await res.json();
+    cycleLayerGroup.clearLayers();
+    let count = 0;
+
+    for (const el of data.elements || []){
+      const isRoute = el.type === "relation";
+      const parts = isRoute
+        ? (el.members || []).filter(m => m.type === "way" && m.geometry).map(m => m.geometry)
+        : (el.geometry ? [el.geometry] : []);
+      for (const part of parts){
+        if (part.length < 2) continue;
+        L.polyline(part.map(p => [p.lat, p.lon]), {
+          color:isRoute ? "#1B6AC9" : "#168A45",
+          weight:isRoute ? 4 : 3,
+          opacity:.9
+        }).addTo(cycleLayerGroup);
+        count++;
+      }
+    }
+    setMapStatus(count
+      ? `${count} tratti ciclabili in questa zona`
+      : "Nessuna ciclabile mappata in questa zona");
+  }catch(err){
+    if (err.name !== "AbortError"){
+      setMapStatus("Ciclabili non caricate, riprova muovendo la mappa");
+      lastBboxKey = "";
+    }
+  }
+}
+map.on("moveend", () => {
+  clearTimeout(overpassTimer);
+  overpassTimer = setTimeout(loadCycleways, 700);
+});
+
+/* ---------- Sport ---------- */
+function renderSports(){
+  $("#sportChips").innerHTML = SPORTS.map(s =>
+    `<button class="chip ${s.id === state.sport ? "active" : ""}" data-sport="${s.id}">${s.label}</button>`
+  ).join("");
+  document.querySelectorAll("[data-sport]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.sport = btn.dataset.sport;
+      renderSports();
+      renderRoutes();
+      renderDiscover();
+    });
+  });
+}
+$("#sportToggle").addEventListener("click", () => {
+  const chips = $("#sportChips");
+  chips.style.display = chips.style.display === "none" ? "flex" : "none";
+});
+
+/* ---------- Schede percorso ---------- */
+function visibleRoutes(){
+  return ROUTES.filter(r => r.sports.includes(state.sport));
+}
+function routeCard(route){
+  return `<button class="route-card" data-route="${route.id}">
+    <span class="route-thumb" style="background:${route.gradient}">${route.icon}</span>
+    <span>
+      <span class="badge">${route.difficulty}</span>
+      <h3>${route.name}</h3>
+      <p>${route.from} → ${route.to}</p>
+      <span class="route-meta">
+        <span>${fmtKm(route.km)}<small>Distanza</small></span>
+        <span>${fmtDuration(route)}<small>Durata</small></span>
+        <span>${route.gain} m<small>Dislivello +</small></span>
+      </span>
+    </span>
+  </button>`;
+}
+function bindRouteCards(scope){
+  scope.querySelectorAll("[data-route]").forEach(el => {
+    el.addEventListener("click", () => openDetail(el.dataset.route));
+  });
+}
+function renderRoutes(){
+  const routes = visibleRoutes();
+  $("#sheetCount").textContent = routes.length + " percorsi";
+  $("#routeRow").innerHTML = routes.length
+    ? routes.map(routeCard).join("")
+    : `<div class="empty">Nessun percorso in evidenza per questo sport.</div>`;
+  bindRouteCards($("#routeRow"));
+}
+function renderDiscover(){
+  $("#discoverList").innerHTML = visibleRoutes().map(route => `
+    <button class="big-card" data-route="${route.id}">
+      <span class="cover" style="background:${route.gradient}"><b>${route.icon} ${route.name}</b></span>
+      <span class="body">
+        <span class="badge">${route.region}</span>
+        <p>${route.description}</p>
+        <span class="route-meta">
+          <span>${fmtKm(route.km)}<small>Distanza</small></span>
+          <span>${fmtDuration(route)}<small>Durata</small></span>
+          <span>${route.gain} m<small>Dislivello +</small></span>
+          <span>${route.difficulty}<small>Difficoltà</small></span>
+        </span>
+      </span>
+    </button>`).join("");
+  bindRouteCards($("#discoverList"));
+}
+
+/* ---------- Dettaglio percorso ---------- */
+function drawElevation(route){
+  const canvas = $("#elevation");
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const pts = route.profile;
+  const min = Math.min(...pts), max = Math.max(...pts);
+  const pad = 8;
+  const x = i => pad + i * (w - pad * 2) / (pts.length - 1);
+  const y = v => h - 18 - (v - min) / Math.max(1, max - min) * (h - 38);
+
+  ctx.beginPath();
+  pts.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)));
+  ctx.strokeStyle = "#168A45"; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.lineTo(x(pts.length - 1), h - 14); ctx.lineTo(x(0), h - 14); ctx.closePath();
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, "rgba(22,138,69,.42)");
+  grad.addColorStop(1, "rgba(22,138,69,.04)");
+  ctx.fillStyle = grad; ctx.fill();
+  ctx.fillStyle = "#68736B"; ctx.font = "11px system-ui";
+  ctx.fillText(max + " m max", w - 58, 14);
+  ctx.fillText("0 km", pad, h - 2);
+  ctx.fillText(fmtKm(route.km), w - 52, h - 2);
+}
+
+function openDetail(id){
+  const route = ROUTES.find(r => r.id === id);
+  if (!route) return;
+  const saved = state.saved.has(route.id);
+  const speed = SPORTS.find(s => s.id === state.sport)?.speed || 15;
+  $("#detail").innerHTML = `
+    <button class="close-detail" id="closeDetail" aria-label="Chiudi">✕</button>
+    <span class="badge">Ciclabile · ${fmtKm(route.km)}</span>
+    <h2>${route.name}</h2>
+    <p class="fromto">${route.from} → ${route.to} · ${route.region}</p>
+    <div class="detail-grid">
+      <span><b>${fmtKm(route.km)}</b><small>Distanza</small></span>
+      <span><b>${fmtDuration(route)}</b><small>Durata</small></span>
+      <span><b>${String(speed).replace(".", ",")} km/h</b><small>Velocità media</small></span>
+      <span><b>${route.gain} m</b><small>Dislivello +</small></span>
+    </div>
+    <h4>Difficoltà e superficie</h4>
+    <p style="margin:0 0 10px"><b>${route.difficulty}</b> · ${route.surface}</p>
+    <div class="surface-bar">${route.surfaceParts.map(p =>
+      `<i style="width:${p[1]}%;background:${p[2]}"></i>`).join("")}</div>
+    <div class="legend">${route.surfaceParts.map(p =>
+      `<span>● ${p[0]} ${p[1]}%</span>`).join("")}</div>
+    <h4>Profilo altimetrico</h4>
+    <canvas id="elevation"></canvas>
+    <p class="note">${route.description}</p>
+    <div class="detail-actions">
+      <button class="btn" id="saveRoute">${saved ? "✓ Salvato" : "Salva percorso"}</button>
+      <button class="btn secondary" id="goStart">Vai alla partenza</button>
+    </div>
+    <p class="note">Profilo schematico dai punti principali del percorso. Con la traccia GPX vera verrà calcolato punto per punto.</p>`;
+  $("#detail").classList.add("open");
+  requestAnimationFrame(() => drawElevation(route));
+
+  $("#closeDetail").addEventListener("click", closeDetail);
+  $("#saveRoute").addEventListener("click", () => {
+    saved ? state.saved.delete(route.id) : state.saved.add(route.id);
+    localStorage.setItem("ciclabile:saved", JSON.stringify([...state.saved]));
+    renderSaved();
+    openDetail(route.id);
+    toast(saved ? "Percorso rimosso dai salvati" : "Percorso salvato");
+  });
+  $("#goStart").addEventListener("click", () => {
+    setView("mappa");
+    closeDetail();
+    map.flyTo(route.start, 13);
+    toast("Partenza: " + route.from);
+  });
+}
+function closeDetail(){ $("#detail").classList.remove("open"); }
+
+/* ---------- Ricerca luoghi: Nominatim, solo su invio ---------- */
+$("#searchToggle").addEventListener("click", () => {
+  const panel = $("#searchPanel");
+  panel.classList.toggle("open");
+  if (panel.classList.contains("open")) $("#searchInput").focus();
+});
+$("#searchForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const q = $("#searchInput").value.trim();
+  if (!q) return;
+  const box = $("#searchResults");
+  box.innerHTML = "<p style='color:var(--muted)'>Cerco...</p>";
+  try{
+    const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=it&accept-language=it&q="
+      + encodeURIComponent(q);
+    const res = await fetch(url);
+    const results = await res.json();
+    if (!results.length){
+      box.innerHTML = "<p style='color:var(--muted)'>Nessun luogo trovato in Italia.</p>";
+      return;
+    }
+    box.innerHTML = results.map((r, i) =>
+      `<button type="button" data-result="${i}"><b>${r.name || r.display_name.split(",")[0]}</b><br><small>${r.display_name}</small></button>`
+    ).join("");
+    box.querySelectorAll("[data-result]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const r = results[Number(btn.dataset.result)];
+        $("#searchPanel").classList.remove("open");
+        map.flyTo([Number(r.lat), Number(r.lon)], 13);
+      });
+    });
+  }catch{
+    box.innerHTML = "<p style='color:var(--muted)'>Ricerca non riuscita, controlla la connessione.</p>";
+  }
+});
+
+/* ---------- GPS ---------- */
+let gpsMarker = null, gpsCircle = null;
+function showPosition(pos, center){
+  const latlng = [pos.coords.latitude, pos.coords.longitude];
+  if (!gpsMarker){
+    gpsMarker = L.circleMarker(latlng, {
+      radius:9, color:"#fff", weight:3, fillColor:"#1B6AC9", fillOpacity:1
+    }).addTo(map);
+    gpsCircle = L.circle(latlng, {
+      radius:pos.coords.accuracy || 30, color:"#1B6AC9", weight:1, fillOpacity:.12
+    }).addTo(map);
+  }else{
+    gpsMarker.setLatLng(latlng);
+    gpsCircle.setLatLng(latlng).setRadius(pos.coords.accuracy || 30);
+  }
+  if (center) map.flyTo(latlng, Math.max(map.getZoom(), 15));
+  return latlng;
+}
+$("#gpsBtn").addEventListener("click", () => {
+  if (!navigator.geolocation){
+    toast("GPS non disponibile su questo dispositivo");
+    return;
+  }
+  toast("Cerco la posizione GPS...");
+  navigator.geolocation.getCurrentPosition(
+    pos => { showPosition(pos, true); toast("Posizione trovata"); },
+    () => toast("Permesso GPS negato o posizione non disponibile"),
+    {enableHighAccuracy:true, timeout:12000, maximumAge:5000}
+  );
+});
+
+/* ---------- Registrazione attività ---------- */
+function haversine(a, b){
+  const R = 6371000, toRad = d => d * Math.PI / 180;
+  const dLat = toRad(b[0] - a[0]), dLon = toRad(b[1] - a[1]);
+  const s = Math.sin(dLat/2) ** 2
+    + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLon/2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+let recordLine = null, recordTimer = null;
+function updateRecordUI(){
+  const rec = state.recording;
+  if (!rec) return;
+  const seconds = Math.floor((Date.now() - rec.startedAt) / 1000);
+  $("#recDistance").textContent = (rec.distance / 1000).toFixed(2).replace(".", ",");
+  $("#recTime").textContent =
+    String(Math.floor(seconds / 60)).padStart(2,"0") + ":" + String(seconds % 60).padStart(2,"0");
+  $("#recSpeed").textContent = rec.speed.toFixed(1).replace(".", ",");
+  $("#recPoints").textContent = rec.points.length;
+}
+$("#recordStart").addEventListener("click", () => {
+  if (!navigator.geolocation){ toast("GPS non disponibile"); return; }
+  state.recording = {startedAt:Date.now(), points:[], distance:0, speed:0, watchId:null};
+  recordLine = L.polyline([], {color:"#E4572E", weight:5}).addTo(map);
+  $("#recordStart").disabled = true;
+  $("#recordStop").disabled = false;
+  $("#recordDot").classList.add("recording");
+  recordTimer = setInterval(updateRecordUI, 1000);
+
+  state.recording.watchId = navigator.geolocation.watchPosition(pos => {
+    const rec = state.recording;
+    if (!rec) return;
+    const latlng = showPosition(pos, rec.points.length === 0);
+    const last = rec.points[rec.points.length - 1];
+    if (last){
+      const d = haversine([last.lat, last.lon], latlng);
+      if (d < 3) return;
+      rec.distance += d;
+    }
+    rec.points.push({
+      lat:latlng[0], lon:latlng[1],
+      ele:pos.coords.altitude, time:new Date().toISOString()
+    });
+    rec.speed = pos.coords.speed ? pos.coords.speed * 3.6 : 0;
+    recordLine.setLatLngs(rec.points.map(p => [p.lat, p.lon]));
+    updateRecordUI();
+  }, () => toast("Segnale GPS debole o permesso negato"),
+  {enableHighAccuracy:true, maximumAge:1000, timeout:15000});
+
+  toast("Registrazione iniziata");
+});
+$("#recordStop").addEventListener("click", () => {
+  const rec = state.recording;
+  if (!rec) return;
+  navigator.geolocation.clearWatch(rec.watchId);
+  clearInterval(recordTimer);
+  const activity = {
+    id:Date.now(),
+    date:new Date().toISOString(),
+    km:rec.distance / 1000,
+    minutes:Math.round((Date.now() - rec.startedAt) / 60000),
+    points:rec.points
+  };
+  state.recorded.unshift(activity);
+  localStorage.setItem("ciclabile:recorded", JSON.stringify(state.recorded.slice(0, 30)));
+  state.recording = null;
+  $("#recordStart").disabled = false;
+  $("#recordStop").disabled = true;
+  $("#recordDot").classList.remove("recording");
+  renderRecorded();
+  toast("Attività salvata: " + fmtKm(activity.km));
+  setView("percorsi");
+});
+
+function downloadGpx(activity){
+  const pts = activity.points.map(p =>
+    `    <trkpt lat="${p.lat}" lon="${p.lon}">${p.ele ? `<ele>${p.ele}</ele>` : ""}<time>${p.time}</time></trkpt>`
+  ).join("\n");
+  const gpx = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Ciclabile Italia" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk><name>Attività Ciclabile Italia</name><trkseg>
+${pts}
+  </trkseg></trk>
+</gpx>`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([gpx], {type:"application/gpx+xml"}));
+  a.download = "ciclabile-italia-" + activity.id + ".gpx";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ---------- Salvati e registrati ---------- */
+function renderSaved(){
+  const routes = ROUTES.filter(r => state.saved.has(r.id));
+  $("#savedList").innerHTML = routes.length
+    ? routes.map(routeCard).join("")
+    : `<div class="empty">Nessun percorso salvato. Apri un percorso e tocca “Salva percorso”.</div>`;
+  bindRouteCards($("#savedList"));
+}
+function renderRecorded(){
+  $("#recordedList").innerHTML = state.recorded.length
+    ? state.recorded.map(a => `
+      <div class="profile-row">
+        <span><b>${fmtKm(a.km)} · ${a.minutes} min</b>
+        <small>${new Date(a.date).toLocaleString("it-IT")} · ${a.points.length} punti GPS</small></span>
+        <button class="btn secondary" data-gpx="${a.id}">GPX</button>
+      </div>`).join("")
+    : `<div class="empty">Nessuna attività registrata. Vai su Registra e tocca Inizia.</div>`;
+  document.querySelectorAll("[data-gpx]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const activity = state.recorded.find(a => a.id === Number(btn.dataset.gpx));
+      if (activity) downloadGpx(activity);
+    });
+  });
+}
+
+/* ---------- Navigazione ---------- */
+function setView(view){
+  state.view = view;
+  document.querySelectorAll(".nav button").forEach(btn =>
+    btn.classList.toggle("active", btn.dataset.view === view));
+  ["scopri","percorsi","registra","profilo"].forEach(name =>
+    $("#panel-" + name).classList.toggle("open", name === view));
+  if (view === "mappa") setTimeout(() => map.invalidateSize(), 60);
+}
+document.querySelectorAll(".nav button").forEach(btn =>
+  btn.addEventListener("click", () => setView(btn.dataset.view)));
+
+$("#sheetHandle").addEventListener("click", () => {
+  document.body.classList.toggle("sheet-expanded");
+  setTimeout(() => map.invalidateSize(), 280);
+});
+
+/* ---------- Avvio: dalla mappa ---------- */
+renderSports();
+renderRoutes();
+renderDiscover();
+renderSaved();
+renderRecorded();
+setView("mappa");
+</script>
+</body>
+</html>
