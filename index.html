@@ -34,13 +34,6 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .icon-btn.active{background:var(--green);color:#fff}
 svg.ic{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-/* Sport chips */
-.chips{position:absolute;z-index:600;top:calc(70px + env(safe-area-inset-top));left:0;right:0;display:flex;gap:8px;padding:2px 12px 8px;overflow-x:auto;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.97);border:1px solid rgba(0,0,0,.04);box-shadow:0 4px 14px rgba(11,61,36,.14);padding:9px 14px;border-radius:999px;font-weight:700;font-size:14px}
-.chip.active{background:var(--green-dark);color:#fff}
-
-/* Search */
 .search-panel{position:absolute;z-index:700;top:calc(66px + env(safe-area-inset-top));left:12px;right:12px;background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:10px;display:none}
 .search-panel.open{display:block}
 .search-row{display:flex;gap:8px}
@@ -55,25 +48,10 @@ svg.ic{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;strok
 
 /* Map controls */
 .map-controls{position:absolute;z-index:600;right:12px;top:34%;display:flex;flex-direction:column;gap:10px}
-.gps-btn{position:absolute;z-index:600;right:12px;bottom:calc(var(--nav-h) + 228px);background:var(--green);color:#fff;font-weight:800;border-radius:999px;padding:12px 16px;box-shadow:var(--shadow);display:flex;gap:8px;align-items:center;transition:bottom .25s}
-body.sheet-expanded .gps-btn{bottom:calc(var(--nav-h) + min(58dvh,420px) + 10px)} body.sheet-closed .gps-btn{bottom:calc(var(--nav-h) + 68px)}
-.status-pill{position:absolute;z-index:600;left:12px;bottom:calc(var(--nav-h) + 228px);max-width:62%;background:rgba(255,255,255,.96);border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700;color:var(--green-dark);box-shadow:0 4px 14px rgba(11,61,36,.16);transition:bottom .25s}
-body.sheet-expanded .status-pill{bottom:calc(var(--nav-h) + min(58dvh,420px) + 10px)} body.sheet-closed .status-pill{bottom:calc(var(--nav-h) + 68px)}
+.gps-btn{position:absolute;z-index:600;right:12px;bottom:calc(var(--nav-h) + 16px);width:54px;height:54px;background:var(--green);color:#fff;border-radius:50%;box-shadow:var(--shadow);display:grid;place-items:center}
+.status-pill{position:absolute;z-index:600;left:12px;bottom:calc(var(--nav-h) + 16px);max-width:calc(100% - 92px);background:rgba(255,255,255,.96);border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700;color:var(--green-dark);box-shadow:0 4px 14px rgba(11,61,36,.16);transition:bottom .25s}
 
-/* Bottom sheet */
-.sheet{position:absolute;z-index:650;left:0;right:0;bottom:var(--nav-h);height:min(218px,38dvh);max-height:calc(100dvh - var(--nav-h) - 120px);touch-action:none;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -12px 34px rgba(11,61,36,.20);transition:height .25s ease;display:flex;flex-direction:column}
-body.sheet-expanded .sheet{height:min(58dvh,calc(100dvh - var(--nav-h) - 110px))} body.sheet-closed .sheet{height:58px} body.sheet-closed .route-row{display:none} body.sheet-dragging .sheet{transition:none}
-.sheet-handle{padding:8px 16px 4px;text-align:left;width:100%;touch-action:none;cursor:grab;flex:0 0 auto}
-.sheet-handle:before{content:"";display:block;width:44px;height:5px;border-radius:99px;background:#D8DED8;margin:0 auto 10px}
-.sheet-head{display:flex;align-items:baseline;gap:8px}
-.sheet-head h2{margin:0;font-size:19px;letter-spacing:-.02em}
-.sheet-head span{color:var(--muted);font-size:12px;font-weight:700}
-.sheet-head .show-all{margin-left:auto;color:var(--green);font-weight:800;font-size:13px}
-.route-row{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:10px 16px 18px;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.route-row::-webkit-scrollbar{display:none}
-body.sheet-expanded .route-row{flex-direction:column;overflow-y:auto;overflow-x:hidden;touch-action:pan-y}
-.route-card{flex:0 0 86%;scroll-snap-align:start;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center}
-body.sheet-expanded .route-card{flex:none;width:100%}
+.route-card{width:100%;margin-bottom:10px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center}
 .route-thumb{width:64px;height:64px;flex:0 0 64px;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:26px}
 .route-card h3{margin:0 0 3px;font-size:16px;letter-spacing:-.01em}
 .route-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.35}
@@ -81,8 +59,6 @@ body.sheet-expanded .route-card{flex:none;width:100%}
 .route-meta span{white-space:nowrap}
 .route-meta small{display:block;color:var(--muted);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
 .badge{display:inline-block;background:var(--green-soft);color:var(--green-dark);font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 8px;margin-bottom:6px}
-
-/* Panels: Scopri / Percorsi / Registra / Profilo */
 .panel{position:absolute;z-index:680;left:0;right:0;top:0;bottom:var(--nav-h);background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));display:none}
 .panel.open{display:block}
 .panel h1{margin:4px 0 4px;font-size:30px;letter-spacing:-.035em}
@@ -143,7 +119,6 @@ body.sheet-expanded .route-card{flex:none;width:100%}
 #navArrow{font-size:34px}#navText{flex:1;font-weight:800;line-height:1.35}#navText small{font-weight:600;opacity:.9}
 #routeSummary{position:absolute;z-index:760;left:12px;right:12px;bottom:calc(var(--nav-h) + 10px);background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:16px;display:none;max-height:52dvh;overflow-y:auto}
 #routeSummary.open{display:block}
-.sos-fab{position:absolute;z-index:610;left:12px;top:calc(126px + env(safe-area-inset-top));background:#C62828;color:#fff;font-weight:900;border-radius:999px;padding:11px 14px;box-shadow:var(--shadow)}
 .list-btn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px;margin-top:6px}
 @media (min-width:560px){#app{height:100dvh}}
 </style>
@@ -163,13 +138,11 @@ body.sheet-expanded .route-card{flex:none;width:100%}
       <button class="icon-btn" id="searchToggle" aria-label="Cerca un luogo">
         <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
       </button>
-      <button class="icon-btn" id="sportToggle" aria-label="Mostra o nascondi gli sport">
+      <button class="icon-btn" id="sportToggle" aria-label="Filtri piste">
         <svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
       </button>
     </div>
   </header>
-
-  <nav class="chips" id="sportChips" aria-label="Tipo di attività"></nav>
 
   <section class="search-panel" id="searchPanel">
     <form class="search-row" id="searchForm">
@@ -187,23 +160,10 @@ body.sheet-expanded .route-card{flex:none;width:100%}
     <button class="icon-btn" id="zoomOut" aria-label="Riduci">−</button>
   </div>
 
-  <button class="sos-fab" id="sosBtn" aria-label="Emergenza SOS">🆘 SOS</button>
   <div class="status-pill" id="mapStatus">Ingrandisci la mappa per vedere le ciclabili</div>
-  <button class="gps-btn" id="gpsBtn">
+  <button class="gps-btn" id="gpsBtn" aria-label="Posizione GPS">
     <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
-    Posizione GPS
   </button>
-
-  <section class="sheet" id="sheet">
-    <button class="sheet-handle" id="sheetHandle" aria-label="Espandi o riduci i percorsi">
-      <span class="sheet-head">
-        <h2 id="sheetTitle">Percorsi in evidenza</h2>
-        <span id="sheetCount"></span>
-        <span class="show-all">Mostra tutti ›</span>
-      </span>
-    </button>
-    <div class="route-row" id="routeRow"></div>
-  </section>
 
   <section class="panel" id="panel-scopri">
     <h1>Scopri</h1>
@@ -234,7 +194,10 @@ body.sheet-expanded .route-card{flex:none;width:100%}
     <textarea id="reportText" rows="3" placeholder="Descrivi il problema"></textarea>
     <div class="tool-row"><button class="btn" id="saveReportBtn">Salva sul telefono</button></div>
     <p id="reportStatus" role="status"></p><div id="reportList"></div></div>
-<h3>Salvati</h3>
+<h3>Ciclovie in Italia</h3>
+    <p class="sub">Distanza, durata e dislivello sono valori indicativi da fonti pubbliche, non tracce GPS.</p>
+    <div id="allRoutesList"></div>
+    <h3 style="margin-top:24px">Salvati</h3>
     <div id="savedList"></div>
     <h3 style="margin-top:24px">Registrati</h3>
     <div id="recordedList"></div>
@@ -347,7 +310,16 @@ const ROUTES = [
     start:[45.157,10.791], end:[45.439,10.688],
     profile:[20,28,38,45,55,70],
     description:"Lungo il fiume Mincio, tra laghi di Mantova, Borghetto e il Parco del Mincio, fino al Lago di Garda."
-  }
+  },
+  {id:"ponente",name:"Pista Ciclabile del Ponente Ligure",from:"Ospedaletti",to:"San Lorenzo al Mare",region:"Liguria",km:24,gain:80,difficulty:"Facile",surface:"Asfalto",surfaceParts:[["Asfalto",100,"#3A3F3B"]],sports:["bici","strada"],icon:"🌊",gradient:"linear-gradient(135deg,#0B3D24,#1B6AC9 130%)",start:[43.804,7.712],end:[43.855,7.970],profile:[10,18,25,15,8],description:"Sul sedime della vecchia ferrovia costiera, tra gallerie, borghi e mare della Riviera dei Fiori."},
+  {id:"trabocchi",name:"Ciclovia dei Trabocchi",from:"Ortona",to:"Vasto",region:"Abruzzo",km:42,gain:200,difficulty:"Media",surface:"Asfalto",surfaceParts:[["Asfalto",100,"#3A3F3B"]],sports:["bici","strada","gravel"],icon:"🌊",gradient:"linear-gradient(135deg,#14532D,#1B6AC9 140%)",start:[42.357,14.403],end:[42.111,14.708],profile:[30,55,40,70,45,90],description:"La Via Verde della Costa dei Trabocchi, sul tracciato della vecchia ferrovia adriatica."},
+  {id:"pusteria",name:"Ciclabile della Val Pusteria",from:"San Candido",to:"Lienz",region:"Trentino-Alto Adige · Austria",km:44,gain:250,difficulty:"Facile",surface:"Asfalto e sterrato",surfaceParts:[["Asfalto",80,"#3A3F3B"],["Sterrato",20,"#C9A227"]],sports:["bici","mtb","gravel"],icon:"⛰️",gradient:"linear-gradient(135deg,#14532D,#7FB069 130%)",start:[46.732,12.279],end:[46.829,12.769],profile:[1175,1210,1150,980,820,673],description:"In discesa dolce lungo la Drava, dalle Dolomiti di Sesto fino a Lienz in Austria."},
+  {id:"valtellina",name:"Sentiero Valtellina",from:"Colico",to:"Bormio",region:"Lombardia",km:114,gain:900,difficulty:"Media",surface:"Asfalto e sterrato",surfaceParts:[["Asfalto",70,"#3A3F3B"],["Sterrato",30,"#C9A227"]],sports:["bici","mtb","gravel"],icon:"🏔️",gradient:"linear-gradient(135deg,#0B3D24,#2F6B3A 130%)",start:[46.133,9.366],end:[46.467,10.370],profile:[200,300,420,600,850,1225],description:"Lungo il fiume Adda, tra vigneti terrazzati, Sondrio e Tirano, fino a Bormio."},
+  {id:"adige",name:"Ciclabile dell'Adige",from:"Bolzano",to:"Trento",region:"Trentino-Alto Adige",km:65,gain:150,difficulty:"Facile",surface:"Asfalto",surfaceParts:[["Asfalto",100,"#3A3F3B"]],sports:["bici","strada"],icon:"🍎",gradient:"linear-gradient(135deg,#2F6B3A,#B7791F 150%)",start:[46.498,11.354],end:[46.067,11.121],profile:[262,240,220,205,194],description:"Pianeggiante lungo l'Adige, tra meleti e vigneti della Val d'Adige."},
+  {id:"sole",name:"Ciclovia del Sole",from:"Bologna",to:"Mirandola",region:"Emilia-Romagna",km:50,gain:100,difficulty:"Facile",surface:"Asfalto e sterrato",surfaceParts:[["Asfalto",80,"#3A3F3B"],["Sterrato",20,"#C9A227"]],sports:["bici","gravel"],icon:"☀️",gradient:"linear-gradient(135deg,#B7791F,#E4572E 140%)",start:[44.494,11.342],end:[44.887,11.065],profile:[54,45,38,30,18],description:"Sul sedime della ex ferrovia Bologna-Verona, nella pianura emiliana."},
+  {id:"venosta",name:"Ciclabile della Val Venosta",from:"Resia",to:"Merano",region:"Trentino-Alto Adige",km:80,gain:300,difficulty:"Media",surface:"Asfalto e sterrato",surfaceParts:[["Asfalto",85,"#3A3F3B"],["Sterrato",15,"#C9A227"]],sports:["bici","mtb","gravel"],icon:"🍏",gradient:"linear-gradient(135deg,#14532D,#7FB069 140%)",start:[46.832,10.512],end:[46.671,11.159],profile:[1500,1250,1000,700,450,324],description:"Dal lago di Resia in discesa lungo l'Adige, tra borghi e meleti, fino a Merano."},
+  {id:"brenta",name:"Ciclabile del Brenta",from:"Bassano del Grappa",to:"Padova",region:"Veneto",km:50,gain:80,difficulty:"Facile",surface:"Asfalto e sterrato",surfaceParts:[["Asfalto",75,"#3A3F3B"],["Sterrato",25,"#C9A227"]],sports:["bici","gravel"],icon:"🌳",gradient:"linear-gradient(135deg,#2F6B3A,#168A45 130%)",start:[45.766,11.734],end:[45.407,11.877],profile:[129,100,75,50,12],description:"Lungo il fiume Brenta, tra ville venete e campagne, da Bassano a Padova."}
+
 ];
 
 const SPORTS = [
@@ -419,17 +391,6 @@ $("#layerBtn").addEventListener("click", cycleLayer);
 $("#profileLayer").addEventListener("click", cycleLayer);
 $("#zoomIn").addEventListener("click", () => map.zoomIn());
 $("#zoomOut").addEventListener("click", () => map.zoomOut());
-
-/* Segnaposti partenza e arrivo dei percorsi in evidenza */
-const routeMarkers = L.layerGroup().addTo(map);
-ROUTES.forEach((route, i) => {
-  const startIcon = L.divIcon({
-    className:"", iconSize:[30,30], iconAnchor:[15,28],
-    html:`<div style="width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#168A45;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3);display:grid;place-items:center"><span style="transform:rotate(45deg);color:#fff;font-weight:900;font-size:13px">${i+1}</span></div>`
-  });
-  L.marker(route.start, {icon:startIcon}).addTo(routeMarkers)
-    .on("click", () => openDetail(route.id));
-});
 
 /* ---------- Ciclabili OpenStreetMap con Overpass ---------- */
 const cycleLayerGroup = L.layerGroup().addTo(map);
@@ -514,28 +475,12 @@ map.on("moveend", () => {
   overpassTimer = setTimeout(loadCycleways, 700);
 });
 
-/* ---------- Sport ---------- */
-function renderSports(){
-  $("#sportChips").innerHTML = SPORTS.map(s =>
-    `<button class="chip ${s.id === state.sport ? "active" : ""}" data-sport="${s.id}">${s.label}</button>`
-  ).join("");
-  document.querySelectorAll("[data-sport]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      state.sport = btn.dataset.sport;
-      renderSports();
-      renderRoutes();
-      renderDiscover();
-    });
-  });
-}
-$("#sportToggle").addEventListener("click", () => {
-  const chips = $("#sportChips");
-  chips.style.display = chips.style.display === "none" ? "flex" : "none";
-});
+/* ---------- Filtri ---------- */
+$("#sportToggle").addEventListener("click", () => setView("percorsi"));
 
-/* ---------- Schede percorso ---------- */
+/* ---------- Schede percorso/* ---------- Schede percorso ---------- */
 function visibleRoutes(){
-  return ROUTES.filter(r => r.sports.includes(state.sport));
+  return ROUTES;
 }
 function routeCard(route){
   return `<button class="route-card" data-route="${route.id}">
@@ -557,13 +502,9 @@ function bindRouteCards(scope){
     el.addEventListener("click", () => openDetail(el.dataset.route));
   });
 }
-function renderRoutes(){
-  const routes = visibleRoutes();
-  $("#sheetCount").textContent = routes.length + " percorsi";
-  $("#routeRow").innerHTML = routes.length
-    ? routes.map(routeCard).join("")
-    : `<div class="empty">Nessun percorso in evidenza per questo sport.</div>`;
-  bindRouteCards($("#routeRow"));
+function renderAllRoutes(){
+  $("#allRoutesList").innerHTML = ROUTES.map(routeCard).join("");
+  bindRouteCards($("#allRoutesList"));
 }
 function renderDiscover(){
   $("#discoverList").innerHTML = visibleRoutes().map(route => `
@@ -869,8 +810,7 @@ document.querySelectorAll(".nav button").forEach(btn =>
 
 
 /* ---------- Avvio: dalla mappa ---------- */
-renderSports();
-renderRoutes();
+renderAllRoutes();
 renderDiscover();
 renderSaved();
 renderRecorded();
@@ -879,16 +819,6 @@ setView("mappa");
 /* ===== Funzioni portate dalla 1.19.0 ===== */
 const escHtml=t=>String(t||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* --- Sheet trascinabile --- */
-(function(){const sheet=$("#sheet"),handle=$("#sheetHandle");let startY=null,startH=0,moved=false;
- handle.addEventListener("pointerdown",e=>{startY=e.clientY;startH=sheet.offsetHeight;moved=false;document.body.classList.add("sheet-dragging");handle.setPointerCapture(e.pointerId);});
- handle.addEventListener("pointermove",e=>{if(startY===null)return;const dy=startY-e.clientY;if(Math.abs(dy)>6)moved=true;if(moved){sheet.style.height=Math.max(58,Math.min(innerHeight*0.72,startH+dy))+"px";}});
- const end=e=>{if(startY===null)return;const dy=startY-e.clientY;startY=null;document.body.classList.remove("sheet-dragging");sheet.style.height="";
-   if(!moved){document.body.classList.toggle("sheet-expanded");document.body.classList.remove("sheet-closed");}
-   else if(dy>60){document.body.classList.add("sheet-expanded");document.body.classList.remove("sheet-closed");}
-   else if(dy<-60){if(document.body.classList.contains("sheet-expanded"))document.body.classList.remove("sheet-expanded");else document.body.classList.add("sheet-closed");}
-   setTimeout(()=>map.invalidateSize(),280);};
- handle.addEventListener("pointerup",end);handle.addEventListener("pointercancel",end);
- handle.addEventListener("click",e=>{e.preventDefault();});})();
 /* --- Diario --- */
 function getDiario(){try{return JSON.parse(localStorage.getItem("ciclabili_diario_v1")||"[]")}catch(e){return[]}}
 function renderDiario(){const d=getDiario();const now=new Date();const month=d.filter(x=>{const t=new Date(x.when);return t.getMonth()===now.getMonth()&&t.getFullYear()===now.getFullYear()});
@@ -928,7 +858,6 @@ function sosPosition(cb){$("#sosStatus").textContent="Cerco la posizione GPS..."
  navigator.geolocation.getCurrentPosition(p=>{showPosition(p,false);$("#sosStatus").textContent="Posizione trovata.";cb(p);},
   ()=>{$("#sosStatus").textContent=lastGpsPos?"GPS non risponde: uso l'ultima posizione nota.":"Posizione non disponibile: controlla permesso e GPS.";if(lastGpsPos)cb(lastGpsPos);},
   {enableHighAccuracy:true,timeout:12000,maximumAge:0});}
-$("#sosBtn").onclick=()=>setView("profilo");
 $("#sosShare").onclick=()=>sosPosition(async p=>{const text=emergencyText(p.coords.latitude,p.coords.longitude,p.coords.accuracy);
  if(navigator.share)try{await navigator.share({title:"La mia posizione",text})}catch(e){} else{await navigator.clipboard.writeText(text);toast("Posizione copiata");}});
 $("#sosCopy").onclick=()=>sosPosition(async p=>{await navigator.clipboard.writeText(emergencyText(p.coords.latitude,p.coords.longitude,p.coords.accuracy));toast("Posizione copiata");});
