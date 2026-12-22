@@ -49,6 +49,11 @@ svg.ic{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;strok
 /* Map controls */
 .map-controls{position:absolute;z-index:600;right:12px;top:34%;display:flex;flex-direction:column;gap:10px}
 .gps-btn{position:absolute;z-index:600;right:12px;bottom:calc(var(--nav-h) + 16px);width:54px;height:54px;background:var(--green);color:#fff;border-radius:50%;box-shadow:var(--shadow);display:grid;place-items:center}
+.dest-btn{position:absolute;z-index:610;right:12px;bottom:calc(var(--nav-h) + 82px);width:60px;height:60px;background:#E4572E;color:#fff;border-radius:50%;box-shadow:var(--shadow);display:grid;place-items:center;font-size:26px}
+#destPanel{position:absolute;z-index:770;left:12px;right:12px;top:calc(66px + env(safe-area-inset-top));background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:16px;display:none;max-height:70dvh;overflow-y:auto}
+#destPanel.open{display:block}
+#destPanel h3{margin:0 0 10px}
+.start-nav-big{width:100%;padding:18px;font-size:18px;border-radius:16px;margin-top:12px}
 .status-pill{position:absolute;z-index:600;left:12px;bottom:calc(var(--nav-h) + 16px);max-width:calc(100% - 92px);background:rgba(255,255,255,.96);border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700;color:var(--green-dark);box-shadow:0 4px 14px rgba(11,61,36,.16);transition:bottom .25s}
 
 .route-card{width:100%;margin-bottom:10px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center}
@@ -161,6 +166,17 @@ svg.ic{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;strok
   </div>
 
   <div class="status-pill" id="mapStatus">Ingrandisci la mappa per vedere le ciclabili</div>
+  <button class="dest-btn" id="destBtn" aria-label="Vai a una destinazione">➤</button>
+  <section id="destPanel" aria-live="polite">
+    <h3>🧭 Dove vuoi andare?</h3>
+    <form class="search-row" id="destForm">
+      <input id="destInput" type="search" placeholder="📍 Dove vuoi andare?" autocomplete="off" enterkeyhint="search">
+      <button class="btn" type="submit">Vai</button>
+    </form>
+    <div class="tool-row" style="margin-top:10px"><button class="chipbtn on" id="destModeSafe" type="button">🛡️ Più sicuro</button><button class="chipbtn" id="destModeFast" type="button">⚡ Più veloce</button></div>
+    <p id="destStatus" role="status" style="color:var(--muted)"></p>
+    <div class="search-results" id="destResults"></div>
+  </section>
   <button class="gps-btn" id="gpsBtn" aria-label="Posizione GPS">
     <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
   </button>
@@ -654,7 +670,7 @@ function showPosition(pos, center){ lastGpsPos=pos; if(window.__navUpdate) windo
     gpsMarker.setLatLng(latlng);
     gpsCircle.setLatLng(latlng).setRadius(pos.coords.accuracy || 30);
   }
-  if (center) map.flyTo(latlng, Math.max(map.getZoom(), 15));
+  if (center) map.flyTo(latlng, Math.max(map.getZoom(), window.__navigating?17:15));
   return latlng;
 }
 $("#gpsBtn").addEventListener("click", () => {
@@ -893,7 +909,7 @@ $("#offlineClear").onclick=async()=>{localStorage.removeItem("ciclabili_zones_v1
 /* --- Percorso BRouter/OSRM + navigazione --- */
 let routeA=null,routeB=null,routeMode=localStorage.getItem("ciclabili_routemode_v1")==="fast"?"fast":"safe";
 let routeLine=null,currentRoute=null,navigating=false,navIdx=0,spokenKey="",lastReroute=0;
-function syncMode(){$("#modeSafe").classList.toggle("on",routeMode==="safe");$("#modeFast").classList.toggle("on",routeMode==="fast");}
+function syncMode(){$("#modeSafe").classList.toggle("on",routeMode==="safe");$("#modeFast").classList.toggle("on",routeMode==="fast");const a=$("#destModeSafe"),b=$("#destModeFast");if(a)a.classList.toggle("on",routeMode==="safe");if(b)b.classList.toggle("on",routeMode==="fast");}
 $("#modeSafe").onclick=()=>{routeMode="safe";localStorage.setItem("ciclabili_routemode_v1","safe");syncMode();};
 $("#modeFast").onclick=()=>{routeMode="fast";localStorage.setItem("ciclabili_routemode_v1","fast");syncMode();};
 function routeInfo(){$("#routeInfo").textContent="Partenza: "+(routeA?routeA.map(v=>v.toFixed(4)).join(", "):"da scegliere")+" · Arrivo: "+(routeB?routeB.map(v=>v.toFixed(4)).join(", "):"da scegliere");}
@@ -960,12 +976,43 @@ async function calcRoute(){if(!routeA||!routeB){toast("Scegli prima partenza e a
  const summary=(routeMode==="safe"?"🛡️ Più sicuro":"⚡ Più veloce")+": "+fmtKm(r.km)+" · "+fmtTime(r.secs)
   +(r.up!=null?" · ↑"+r.up+" m ↓"+r.down+" m":"")+(r.pctBike!=null?" · 🚲 "+r.pctBike+"% su ciclabile":"");
  $("#routeInfo").textContent=summary+(fallback?" (BRouter non risponde: usato OSRM, senza dislivello e % ciclabile)":"");
- $("#routeSummary").innerHTML=`<h3 style="margin:0 0 6px">${summary}</h3><p style="color:var(--muted);margin:0">Fonte: ${r.source}. Il percorso può usare anche strade normali, non solo piste.</p>${elevationSvg(r)}
-  <div class="tool-row" style="margin-top:12px"><button class="btn" id="startNavBtn">▶ Avvia navigazione</button><button class="btn secondary" id="closeSummary">Chiudi</button></div>`;
+ $("#routeSummary").innerHTML=`<h3 style="margin:0 0 6px">${destName?"🧭 "+escHtml(destName)+"<br>":""}${summary}</h3><p style="color:var(--muted);margin:0">Fonte: ${r.source}. Il percorso può usare anche strade normali, non solo piste.</p>${elevationSvg(r)}
+  <div class="tool-row" style="margin-top:10px"><button class="chipbtn ${routeMode==="safe"?"on":""}" id="sumSafe">🛡️ Più sicuro</button><button class="chipbtn ${routeMode==="fast"?"on":""}" id="sumFast">⚡ Più veloce</button></div><button class="btn start-nav-big" id="startNavBtn">▶ Avvia navigazione</button><div class="tool-row" style="margin-top:8px"><button class="btn secondary" id="closeSummary">Chiudi</button></div>`;
  $("#routeSummary").classList.add("open");
  $("#closeSummary").onclick=()=>$("#routeSummary").classList.remove("open");
- $("#startNavBtn").onclick=startNav;}
+ $("#startNavBtn").onclick=startNav;$("#sumSafe").onclick=()=>setMode("safe");$("#sumFast").onclick=()=>setMode("fast");}
 $("#calcRouteBtn").onclick=calcRoute;
+/* --- Destinazione tipo navigatore --- */
+let destName="";
+function setMode(m){routeMode=m;localStorage.setItem("ciclabili_routemode_v1",m);syncMode();if(routeA&&routeB&&currentRoute)calcRoute();}
+$("#destModeSafe").onclick=()=>setMode("safe");$("#destModeFast").onclick=()=>setMode("fast");
+$("#destBtn").onclick=()=>{setView("mappa");const p=$("#destPanel");p.classList.toggle("open");
+ $("#destStatus").textContent=lastGpsPos?"Partenza: la tua posizione GPS. Scrivi la destinazione.":"GPS non attivo: dopo aver scelto la destinazione potrai attivarlo con un tocco, oppure partire dal centro mappa.";
+ if(p.classList.contains("open"))$("#destInput").focus();};
+function chooseDestination(lat,lon,name){routeB=[lat,lon];destName=name;
+ if(lastGpsPos){routeA=[lastGpsPos.coords.latitude,lastGpsPos.coords.longitude];
+  $("#destPanel").classList.remove("open");toast("Calcolo percorso per "+name);calcRoute();return;}
+ $("#destResults").innerHTML=`<p><b>${escHtml(name)}</b></p><p style="color:var(--muted)">Da dove parti?</p>
+  <div class="tool-row"><button class="btn" id="destUseGps" type="button">📍 Attiva GPS e calcola</button>
+  <button class="btn secondary" id="destUseCenter" type="button">Parti dal centro mappa</button></div>`;
+ $("#destUseCenter").onclick=()=>{routeA=[map.getCenter().lat,map.getCenter().lng];$("#destPanel").classList.remove("open");calcRoute();};
+ $("#destUseGps").onclick=()=>{if(!navigator.geolocation){toast("GPS non disponibile");return;}
+  $("#destStatus").textContent="Cerco la posizione GPS...";
+  navigator.geolocation.getCurrentPosition(p=>{showPosition(p,true);routeA=[p.coords.latitude,p.coords.longitude];
+   $("#destPanel").classList.remove("open");calcRoute();},
+   ()=>{$("#destStatus").textContent="GPS non disponibile o permesso negato: puoi partire dal centro mappa.";},
+   {enableHighAccuracy:true,timeout:12000,maximumAge:5000});};}
+$("#destForm").addEventListener("submit",async e=>{e.preventDefault();
+ const q=$("#destInput").value.trim();if(!q)return;const box=$("#destResults");
+ box.innerHTML="<p style='color:var(--muted)'>Cerco...</p>";
+ try{const url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=it&accept-language=it&q="+encodeURIComponent(q);
+  const results=await(await fetch(url)).json();
+  if(!results.length){box.innerHTML="<p style='color:var(--muted)'>Nessun luogo trovato in Italia.</p>";return;}
+  box.innerHTML=results.map((r,i)=>`<button type="button" data-dest="${i}"><b>${escHtml(r.name||r.display_name.split(",")[0])}</b><br><small>${escHtml(r.display_name)}</small></button>`).join("");
+  box.querySelectorAll("[data-dest]").forEach(btn=>btn.addEventListener("click",()=>{
+   const r=results[Number(btn.dataset.dest)];
+   chooseDestination(Number(r.lat),Number(r.lon),r.name||r.display_name.split(",")[0]);}));
+ }catch(err){box.innerHTML="<p style='color:var(--muted)'>Ricerca non riuscita, controlla la connessione.</p>";}});
 function navArrow(st){if(st.type==="arrive")return "🏁";const m=st.mod||"";
  if(m.includes("sharp left")||m.includes("uturn"))return "↩️";if(m.includes("left"))return m.includes("slight")?"↖️":"⬅️";
  if(m.includes("right"))return m.includes("slight")?"↗️":"➡️";return "⬆️";}
@@ -977,14 +1024,14 @@ function speakNav(t){try{if(!window.speechSynthesis)return;speechSynthesis.cance
 function distToRoute(lat,lon){if(!currentRoute)return 0;let best=Infinity;
  currentRoute.coords.forEach(c=>{const d=haversine([lat,lon],c);if(d<best)best=d;});return best;}
 function startNav(){if(!currentRoute){toast("Calcola prima un percorso");return;}
- navigating=true;navIdx=0;spokenKey="";$("#routeSummary").classList.remove("open");
+ navigating=true;window.__navigating=true;navIdx=0;spokenKey="";$("#routeSummary").classList.remove("open");
  $("#navBanner").style.display="flex";$("#navText").textContent="Navigazione avviata: segui la linea blu";
- speakNav("Navigazione avviata");
+ speakNav("Navigazione avviata");if(lastGpsPos)map.flyTo([lastGpsPos.coords.latitude,lastGpsPos.coords.longitude],17);
  if(!navigator.geolocation){toast("GPS non disponibile");return;}
  if(state.gpsWatch===null||state.gpsWatch===undefined)
   state.gpsWatch=navigator.geolocation.watchPosition(p=>showPosition(p,true),
    ()=>toast("Segnale GPS debole o permesso negato"),{enableHighAccuracy:true,maximumAge:1000,timeout:15000});}
-function stopNav(){navigating=false;$("#navBanner").style.display="none";
+function stopNav(){navigating=false;window.__navigating=false;$("#navBanner").style.display="none";
  if(state.gpsWatch!==null&&state.gpsWatch!==undefined&&!state.recording){navigator.geolocation.clearWatch(state.gpsWatch);state.gpsWatch=null;}
  try{speechSynthesis.cancel()}catch(e){}}
 $("#navStop").onclick=()=>{stopNav();toast("Navigazione fermata");};
